@@ -1,6 +1,6 @@
 /**
- * Konfigurasi Global Sistem Madrasah (MDTA)
- * MDTA ASY SYIFA AL MUSRI' - Bojongsoang, Kab. Bandung
+ * Konfigurasi Global Portal Terpadu TPA
+ * YAYASAN DARUL ULUM CANGKUANG (NPSN: 70023603)
  * Terhubung ke Backend WordPress REST API (mdta/v1) + MySQL ($wpdb)
  */
 (function (root) {
@@ -13,10 +13,14 @@
     WP_NONCE: String(wpCfg.nonce || ''),
     THEME_URL: String(wpCfg.themeUrl || ''),
     UPLOADS_URL: String(wpCfg.uploadsUrl || ''),
-    APP_NAME: String(wpCfg.siteName || "MDTA ASY SYIFA AL MUSRI'"),
-    APP_SUBTITLE: String(wpCfg.siteDesc || 'Portal Digital Madrasah & Penilaian Raport'),
-    INSTITUTION_NAME: String(wpCfg.siteName || "MDTA ASY SYIFA AL MUSRI'"),
-    INSTITUTION_LOCATION: 'Bojongsoang, Kab. Bandung',
+    APP_NAME: String(wpCfg.siteName || 'Portal Terpadu TPA'),
+    APP_SHORT_NAME: 'TPA',
+    APP_SUBTITLE: String(wpCfg.siteDesc || 'Sistem Informasi dan Portal Terpadu TPA'),
+    INSTITUTION_NAME: 'YAYASAN DARUL ULUM CANGKUANG',
+    INSTITUTION_NPSN: '70023603',
+    INSTITUTION_LOCATION: 'Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung, RT 03 / RW 01, No. 120',
+    INSTITUTION_KABUPATEN: 'Bandung',
+    KEPSEK_NAME: 'Engkok Kosasih',
     SESSION_KEY: 'mdta_auth_session',
     SESSION_TTL_MS: 7 * 24 * 60 * 60 * 1000,
     THEME_KEY: 'mdta_theme',

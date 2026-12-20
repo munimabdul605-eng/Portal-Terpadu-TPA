@@ -1,6 +1,7 @@
 /**
  * Konfigurasi Global Sistem Portal Terpadu TPA
- * Yayasan Darul Ulum Cangkuang
+ * YAYASAN DARUL ULUM CANGKUANG (NPSN: 70023603)
+ * Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung, RT 03 / RW 01, No. 120
  * Terhubung ke Backend Code.gs & Database Sistem TPA
  */
 (function (root) {
@@ -15,9 +16,13 @@
     FOLDER_UPLOAD_AI_ID: '10iGj0GSuXDOKmQi5Q6E1NmbI262vfFjI',
     FOLDER_LAPORAN_PDF_ID: '10iGj0GSuXDOKmQi5Q6E1NmbI262vfFjI',
     APP_NAME: 'Portal Terpadu TPA',
+    APP_SHORT_NAME: 'TPA',
     APP_SUBTITLE: 'Sistem Informasi dan Portal Terpadu TPA',
-    INSTITUTION_NAME: 'Yayasan Darul Ulum Cangkuang',
-    INSTITUTION_LOCATION: 'Cangkuang',
+    INSTITUTION_NAME: 'YAYASAN DARUL ULUM CANGKUANG',
+    INSTITUTION_NPSN: '70023603',
+    INSTITUTION_LOCATION: 'Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung, RT 03 / RW 01, No. 120',
+    INSTITUTION_KABUPATEN: 'Bandung',
+    KEPSEK_NAME: 'Engkok Kosasih',
     SESSION_KEY: 'mdta_auth_session',
     SESSION_TTL_MS: 7 * 24 * 60 * 60 * 1000,
     THEME_KEY: 'mdta_theme',
@@ -95,12 +100,12 @@
       'Kelas 8B',
       'Kelas 9A',
       'Kelas 9B',
-      'Kelas 1 MDTA',
-      'Kelas 2 MDTA',
-      'Kelas 3 MDTA',
-      'Kelas 4 MDTA',
-      'Kelas 5 MDTA',
-      'Kelas 6 MDTA',
+      'Kelas 1 TPA',
+      'Kelas 2 TPA',
+      'Kelas 3 TPA',
+      'Kelas 4 TPA',
+      'Kelas 5 TPA',
+      'Kelas 6 TPA',
     ],
     MAPEL_OPTIONS: [
       "Al-Qur'an",

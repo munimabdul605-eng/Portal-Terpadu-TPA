@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MDTA ASY SYIFA AL MUSRI': Portal Digital Madrasah &amp; Penilaian Raport</title>
-  <meta name="description" content="Portal Digital MDTA ASY SYIFA AL MUSRI' (Bojongsoang, Kab. Bandung): Presensi Santri QR, Pelaporan Guru ke Kepala Madrasah, Database Santri, Rekap Laporan, Kalkulator UAS, dan Penilaian Raport." />
+  <title>Portal Terpadu TPA — YAYASAN DARUL ULUM CANGKUANG</title>
+  <meta name="description" content="Sistem Informasi dan Portal Terpadu TPA - YAYASAN DARUL ULUM CANGKUANG (NPSN: 70023603), Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung." />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -47,25 +47,25 @@
   <script defer src="./libs/ScrollTrigger.min.js"></script>
   <script defer src="./libs/lenis.min.js"></script>
 
-  <script defer src="./js/config.js?v=20261219-01"></script>
+  <script defer src="./js/config.js?v=20261220-tpa1"></script>
   <script defer src="./js/offline-queue.js?v=20261220-01"></script>
-  <script defer src="./js/lembaga-settings.js?v=20261219-01"></script>
-  <script defer src="./js/api.js?v=20261220-01"></script>
-  <script defer src="./js/export-utils.js?v=20261219-01"></script>
-  <script defer src="./js/calculators.js?v=20261220-03"></script>
-  <script defer src="./js/admin.js?v=20261220-02"></script>
-  <script defer src="./js/guru.js?v=20261219-01"></script>
+  <script defer src="./js/lembaga-settings.js?v=20261220-tpa1"></script>
+  <script defer src="./js/api.js?v=20261220-tpa1"></script>
+  <script defer src="./js/export-utils.js?v=20261220-tpa1"></script>
+  <script defer src="./js/calculators.js?v=20261220-tpa1"></script>
+  <script defer src="./js/admin.js?v=20261220-tpa1"></script>
+  <script defer src="./js/guru.js?v=20261220-tpa1"></script>
   <script defer src="./js/motion-effects.js?v=20261219-01"></script>
-  <script defer src="./js/auth.js?v=20261219-01"></script>
+  <script defer src="./js/auth.js?v=20261220-tpa1"></script>
 </head>
 <body>
   <div id="appSplashScreen" class="app-splash-screen no-print" aria-hidden="true">
     <div class="app-splash-inner">
       <div class="app-splash-logo">
-        <img src="./assets/logo-mdta-asy-syifa.png" alt="Logo MDTA Asy-Syifa Al-Musri'" width="64" height="64" />
+        <img src="./assets/logo-mdta-asy-syifa.png" alt="Logo Portal Terpadu TPA" width="64" height="64" />
       </div>
-      <h1 class="app-splash-title">MDTA Asy-Syifa Al-Musri'</h1>
-      <p class="app-splash-sub">Portal Digital Madrasah</p>
+      <h1 class="app-splash-title">Portal Terpadu TPA</h1>
+      <p class="app-splash-sub">YAYASAN DARUL ULUM CANGKUANG</p>
       <div class="app-splash-bar"><div class="app-splash-bar-fill"></div></div>
     </div>
   </div>
@@ -77,7 +77,7 @@
          SLIDE-OUT DRAWER NAVIGASI / DESKTOP OBSIDIAN LEFT RAIL
          =================================================================== -->
     <aside id="app-nav-drawer" class="nav-drawer no-print" role="dialog" aria-modal="true" aria-label="Menu Navigasi Portal" data-lenis-prevent hidden>
-      <div class="rail-brand-badge" aria-hidden="true" title="MDTA ASY SYIFA AL MUSRI'">
+      <div class="rail-brand-badge" aria-hidden="true" title="Portal Terpadu TPA — YAYASAN DARUL ULUM CANGKUANG">
         <img src="./assets/logo-mdta-asy-syifa.png" alt="" width="30" height="30" />
       </div>
       <div class="drawer-head">
@@ -213,18 +213,18 @@
             <div class="header-logo-frame">
               <img
                 src="./assets/logo-mdta-asy-syifa.png"
-                alt="Logo MDTA ASY SYIFA AL MUSRI'"
+                alt="Logo Portal Terpadu TPA"
                 width="375"
                 height="375"
                 class="header-logo-img"
               />
             </div>
             <div class="brand-text">
-              <span class="brand-title">MDTA ASY SYIFA AL MUSRI'</span>
-              <span class="brand-subtitle">Portal Digital Madrasah &amp; Penilaian Raport</span>
+              <span class="brand-title">Portal Terpadu TPA</span>
+              <span class="brand-subtitle">YAYASAN DARUL ULUM CANGKUANG</span>
             </div>
             <div class="header-greeting-wrap">
-              <span id="header-greeting-title" class="header-greeting-title">Portal MDTA</span>
+              <span id="header-greeting-title" class="header-greeting-title">Portal Terpadu TPA</span>
               <span id="header-greeting-date" class="header-greeting-date">-</span>
             </div>
           </div>
@@ -268,14 +268,14 @@
         <div class="login-header">
           <img
             src="./assets/logo-mdta-asy-syifa.png"
-            alt="Lambang MDTA ASY SYIFA AL MUSRI'"
+            alt="Lambang Portal Terpadu TPA"
             width="375"
             height="375"
             class="login-emblem"
           />
           <div>
-            <span class="eyebrow-label">MDTA ASY SYIFA AL MUSRI' · Bojongsoang, Kab. Bandung</span>
-            <h1 id="login-heading" class="heading-xl" style="font-size:1.32rem;">Masuk Portal MDTA</h1>
+            <span class="eyebrow-label">YAYASAN DARUL ULUM CANGKUANG · NPSN 70023603</span>
+            <h1 id="login-heading" class="heading-xl" style="font-size:1.32rem;">Masuk Portal Terpadu TPA</h1>
             <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">
               Gunakan akun Kepala Madrasah / Admin atau Guru untuk mengakses presensi santri, pelaporan harian, dan penilaian raport.
             </p>
@@ -357,7 +357,7 @@
               <span id="admin-live-sync-label">Live Sync Aktif</span>
             </span>
           </div>
-          <h1 id="admin-portal-heading" class="heading-xl">Portal Kepala Madrasah MDTA</h1>
+          <h1 id="admin-portal-heading" class="heading-xl">Portal Kepala Madrasah TPA</h1>
         </div>
       </div>
 
@@ -724,7 +724,7 @@
           <div class="card-spotlight-layer" aria-hidden="true"></div>
           <div class="section-toolbar toolbar-with-refresh" style="margin-bottom:0;">
             <div class="toolbar-heading-wrap">
-              <h2 class="heading-lg">Database Santri MDTA</h2>
+              <h2 class="heading-lg">Database Santri TPA</h2>
               <p id="santri-count-label" class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Memuat data santri...</p>
             </div>
             <div class="toolbar-actions">
@@ -1535,8 +1535,8 @@
 
       <footer class="site-footer">
         <div class="footer-inner">
-          <span>&copy; <span id="footer-year">2026</span> MDTA ASY SYIFA AL MUSRI' (Bojongsoang, Kab. Bandung)</span>
-          <span>Portal Digital Madrasah &amp; Penilaian Raport</span>
+          <span>&copy; <span id="footer-year">2026</span> YAYASAN DARUL ULUM CANGKUANG · Portal Terpadu TPA (NPSN: 70023603)</span>
+          <span>Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung</span>
         </div>
       </footer>
     </div><!-- /.main-sheet -->
@@ -1648,7 +1648,7 @@
     <div class="modal-panel modal-panel-lg">
       <div class="modal-header">
         <div>
-          <span class="eyebrow-label">Google Drive MDTA ASY SYIFA AL MUSRI'</span>
+          <span class="eyebrow-label">Google Drive YAYASAN DARUL ULUM CANGKUANG</span>
           <h2 id="arsip-modal-title" class="heading-md">Arsip Dokumen Drive</h2>
         </div>
         <button id="btn-close-arsip-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal Arsip Dokumen Drive">
@@ -1675,7 +1675,7 @@
         <div id="arsip-drive-list" class="stack-gap" style="gap:10px;"></div>
       </div>
       <div class="modal-footer">
-        <a id="arsip-drive-root-link" href="https://drive.google.com/drive/folders/1mgtcD4ipQjBjiqL6omZjBnJyuz3QAT_6" target="_blank" rel="noopener" class="btn btn-primary">
+        <a id="arsip-drive-root-link" href="https://drive.google.com/drive/folders/10iGj0GSuXDOKmQi5Q6E1NmbI262vfFjI" target="_blank" rel="noopener" class="btn btn-primary">
           <i data-lucide="external-link" aria-hidden="true"></i>
           <span>Buka Folder Utama Drive</span>
         </a>
@@ -2324,7 +2324,7 @@
         </div>
         <div class="field-group">
           <label class="field-label" for="import-santri-csv-text">Atau Tempel Data CSV (Kolom: nama_lengkap, kelas, jenis_kelamin, alamat, no_wa_ortu)</label>
-          <textarea id="import-santri-csv-text" rows="7" class="input-control" placeholder="nama_lengkap,kelas,jenis_kelamin,alamat,no_wa_ortu&#10;Ahmad Fauzi,Diniyyah 1,L,Kp. Cijagra RT 01,081234567890&#10;Siti Aisyah,Diniyyah 1,P,Kp. Bojongsoang RT 03,081298765432"></textarea>
+          <textarea id="import-santri-csv-text" rows="7" class="input-control" placeholder="nama_lengkap,kelas,jenis_kelamin,alamat,no_wa_ortu&#10;Ahmad Fauzi,Diniyyah 1,L,Kp. Kekencehan RT 03/01,081234567890&#10;Siti Aisyah,Diniyyah 1,P,Ds. Cangkuang RT 02/01,081298765432"></textarea>
         </div>
         <p id="import-santri-csv-preview" class="text-muted" style="margin:0;font-size:0.8rem;">Siap membaca baris CSV. Token QR dibuat otomatis.</p>
       </div>
@@ -2346,7 +2346,7 @@
       <div class="modal-header">
         <div>
           <span class="eyebrow-label">Konfigurasi Resmi</span>
-          <h2 id="lembaga-modal-title" class="heading-md">Pengaturan Lembaga MDTA</h2>
+          <h2 id="lembaga-modal-title" class="heading-md">Pengaturan Lembaga TPA</h2>
         </div>
         <button id="btn-close-lembaga-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup pengaturan lembaga">
           <i data-lucide="x" aria-hidden="true"></i>
@@ -2380,7 +2380,7 @@
         <div class="form-grid-2">
           <div class="field-group">
             <label class="field-label" for="lembaga-kota">Kota / Kabupaten (Titimangsa PDF)</label>
-            <input id="lembaga-kota" type="text" class="input-control" value="Bojongsoang" placeholder="Bojongsoang" />
+            <input id="lembaga-kota" type="text" class="input-control" value="Bandung" placeholder="Bandung" />
           </div>
           <div class="field-group">
             <label class="field-label" for="lembaga-tahun-ajaran">Tahun Ajaran Aktif</label>

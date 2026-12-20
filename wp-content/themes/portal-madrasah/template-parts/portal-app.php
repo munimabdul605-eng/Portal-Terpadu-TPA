@@ -20,14 +20,14 @@ if (!defined('ABSPATH')) {
         <div class="login-header">
           <img
             src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-mdta-asy-syifa.png'); ?>"
-            alt="Lambang MDTA ASY SYIFA AL MUSRI'"
+            alt="Lambang Portal Terpadu TPA"
             width="375"
             height="375"
             class="login-emblem"
           />
           <div>
-            <span class="eyebrow-label">MDTA ASY SYIFA AL MUSRI' · Bojongsoang, Kab. Bandung</span>
-            <h1 id="login-heading" class="heading-xl" style="font-size:1.32rem;">Masuk Portal MDTA</h1>
+            <span class="eyebrow-label">YAYASAN DARUL ULUM CANGKUANG · NPSN 70023603</span>
+            <h1 id="login-heading" class="heading-xl" style="font-size:1.32rem;">Masuk Portal Terpadu TPA</h1>
             <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">
               Gunakan akun Kepala Madrasah / Admin atau Guru untuk mengakses presensi santri, pelaporan harian, dan penilaian raport.
             </p>
@@ -109,7 +109,7 @@ if (!defined('ABSPATH')) {
               <span id="admin-live-sync-label">Live Sync Aktif</span>
             </span>
           </div>
-          <h1 id="admin-portal-heading" class="heading-xl">Portal Kepala Madrasah MDTA</h1>
+          <h1 id="admin-portal-heading" class="heading-xl">Portal Kepala Madrasah TPA</h1>
         </div>
       </div>
 

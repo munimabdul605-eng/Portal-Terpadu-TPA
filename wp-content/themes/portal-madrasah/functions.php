@@ -163,8 +163,8 @@ function mdta_enqueue_assets() {
         'root'       => esc_url_raw(rest_url('mdta/v1/')),
         'nonce'      => wp_create_nonce('wp_rest'),
         'themeUrl'   => MDTA_THEME_URI,
-        'siteName'   => $site_name ? $site_name : "MDTA ASY SYIFA AL MUSRI'",
-        'siteDesc'   => $site_desc ? $site_desc : 'Portal Digital Madrasah & Penilaian Raport',
+        'siteName'   => $site_name ? $site_name : 'Portal Terpadu TPA',
+        'siteDesc'   => $site_desc ? $site_desc : 'YAYASAN DARUL ULUM CANGKUANG',
         'uploadsUrl' => trailingslashit($upload_dir['baseurl']) . 'mdta/',
     ));
 

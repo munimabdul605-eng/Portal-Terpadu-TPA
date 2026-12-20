@@ -11,11 +11,11 @@ if (!defined('ABSPATH')) {
 
 $site_name = get_bloginfo('name');
 if (!$site_name) {
-    $site_name = "MDTA ASY SYIFA AL MUSRI'";
+    $site_name = 'Portal Terpadu TPA';
 }
 $site_desc = get_bloginfo('description');
 if (!$site_desc) {
-    $site_desc = 'Portal Digital Madrasah & Penilaian Raport';
+    $site_desc = 'YAYASAN DARUL ULUM CANGKUANG';
 }
 ?>
   <footer class="site-footer">
@@ -111,7 +111,7 @@ if (!$site_desc) {
         <div id="arsip-drive-list" class="stack-gap" style="gap:10px;"></div>
       </div>
       <div class="modal-footer">
-        <a id="arsip-drive-root-link" href="https://drive.google.com/drive/folders/1mgtcD4ipQjBjiqL6omZjBnJyuz3QAT_6" target="_blank" rel="noopener" class="btn btn-primary">
+        <a id="arsip-drive-root-link" href="https://drive.google.com/drive/folders/10iGj0GSuXDOKmQi5Q6E1NmbI262vfFjI" target="_blank" rel="noopener" class="btn btn-primary">
           <i data-lucide="external-link" aria-hidden="true"></i>
           <span>Buka Folder Uploads Lokal</span>
         </a>

@@ -1734,12 +1734,12 @@
           <div class="print-signatures">
             <div class="print-sign-box">
               <div>Mengetahui,</div>
-              <div>Kepala Madrasah MDTA</div>
+              <div>Kepala Madrasah</div>
               <div class="print-sign-space"></div>
-              <div><strong>( ____________________ )</strong></div>
+              <div><strong>Engkok Kosasih</strong></div>
             </div>
             <div class="print-sign-box">
-              <div>Bojongsoang, ${UI.esc(UI.formatDateShort(new Date()))}</div>
+              <div>Bandung, ${UI.esc(UI.formatDateShort(new Date()))}</div>
               <div>Guru Pengampu / Wali Kelas</div>
               <div class="print-sign-space"></div>
               <div><strong id="${scope}-raport-print-sign-guru">${UI.esc(session.nama_lengkap || session.username || '( ____________________ )')}</strong></div>
@@ -2542,10 +2542,10 @@
         return;
       }
 
-      const mapel = mapelInput.value.trim() || 'Penilaian MDTA';
+      const mapel = mapelInput.value.trim() || 'Penilaian TPA';
       const kelasTitle = filterK || (scope === 'guru' ? (getAllowedClasses(scope)[0] || '-') : 'Semua');
       const lines = [
-        `*REKAP NILAI RAPORT MDTA ASY SYIFA AL MUSRI'*`,
+        `*REKAP NILAI RAPORT PORTAL TERPADU TPA*`,
         `Mapel: ${mapel} | Kelas: ${kelasTitle} | ${semSelect.value} ${tahunInput.value.trim()}`,
         `Bobot: Harian ${w.harian}% / UAS ${w.uas}% / Kehadiran ${w.absensi}%`,
         '----------------------------------------',

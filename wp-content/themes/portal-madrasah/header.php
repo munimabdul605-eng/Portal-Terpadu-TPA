@@ -11,11 +11,11 @@ if (!defined('ABSPATH')) {
 
 $site_name = get_bloginfo('name');
 if (!$site_name) {
-    $site_name = "MDTA ASY SYIFA AL MUSRI'";
+    $site_name = 'Portal Terpadu TPA';
 }
 $site_desc = get_bloginfo('description');
 if (!$site_desc) {
-    $site_desc = 'Portal Digital Madrasah & Penilaian Raport';
+    $site_desc = 'YAYASAN DARUL ULUM CANGKUANG';
 }
 $logo_fallback_url = get_template_directory_uri() . '/assets/images/logo-mdta-asy-syifa.png';
 ?>

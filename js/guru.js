@@ -1,5 +1,5 @@
 /**
- * Portal Guru (3 Tab) - Terhubung ke Code.gs & Database Sistem MDTA
+ * Portal Guru (3 Tab) - Terhubung ke Code.gs & Database Sistem TPA
  * Header Banner "GURU PIKET" dengan nama guru yang login.
  * 1. Tab Presensi: Halaman utama Scan QR + Daftar Presensi Hari Ini,
  *    dengan tombol/toggle ke halaman khusus Absensi Manual (Daftar Kelas).
@@ -1376,7 +1376,7 @@ function bindPresensiManualEvents() {
       const guruName = (guruSession && (guruSession.nama_lengkap || guruSession.username)) || 'Guru Pengampu';
       const kelasLabel = activeKelas || getGuruKelasAmpu().join(', ') || '-';
       const msg = [
-        `*LAPORAN PRESENSI HARIAN MDTA*`,
+        `*LAPORAN PRESENSI HARIAN TPA*`,
         `Tanggal: ${UI.formatDateShort(UI.todayISO())}`,
         `Guru: ${guruName}`,
         `Kelas: ${kelasLabel}`,

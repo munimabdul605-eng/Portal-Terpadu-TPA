@@ -1,5 +1,5 @@
 /**
- * Portal Kepala Madrasah / Administrator (5 Tab) - MDTA ASY SYIFA AL MUSRI'
+ * Portal Kepala Madrasah / Administrator (5 Tab) - Portal Terpadu TPA (YAYASAN DARUL ULUM CANGKUANG)
  * 1. Beranda Laporan:
  *    - Laporan Absensi Harian Otomatis (hasil QR Scan & Input Manual Guru, disusun per kelas)
  *    - Laporan Nilai Otomatis (Nilai UAS & Nilai Raport Guru, disusun per kelas + Modal Detail Nilai)
@@ -4905,9 +4905,9 @@
           <div class="print-signatures">
             <div class="print-sign-box">
               <div>Mengetahui,</div>
-              <div>Kepala Madrasah MDTA</div>
+              <div>Kepala Madrasah</div>
               <div class="print-sign-space"></div>
-              <div><strong>( ____________________ )</strong></div>
+              <div><strong>Engkok Kosasih</strong></div>
             </div>
             <div class="print-sign-box">
               <div>${UI.esc(CONFIG.INSTITUTION_LOCATION)}</div>
@@ -5360,9 +5360,9 @@
         <div class="print-signatures">
           <div class="print-sign-box">
             <div>${UI.esc(CONFIG.INSTITUTION_LOCATION)}</div>
-            <div>Kepala Madrasah MDTA</div>
+            <div>Kepala Madrasah</div>
             <div class="print-sign-space"></div>
-            <div><strong>( ____________________ )</strong></div>
+            <div><strong>Engkok Kosasih</strong></div>
           </div>
         </div>
       </div>

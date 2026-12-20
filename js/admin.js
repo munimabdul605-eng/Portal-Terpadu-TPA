@@ -1,5 +1,5 @@
 /**
- * Portal Kepala Madrasah / Administrator (5 Tab) - MDTA ASY SYIFA AL MUSRI'
+ * Portal Kepala Madrasah / Administrator (5 Tab) - Portal Terpadu TPA (YAYASAN DARUL ULUM CANGKUANG)
  * 1. Beranda Laporan:
  *    - Laporan Absensi Harian Otomatis (hasil QR Scan & Input Manual Guru, disusun per kelas)
  *    - Laporan Nilai Otomatis (Nilai UAS & Nilai Raport Guru, disusun per kelas + Modal Detail Nilai)
@@ -904,7 +904,7 @@
         });
         const noWa = String((g && g.no_wa) || (userMatch && userMatch.no_wa) || '').trim();
         if (!noWa) return '';
-        const msg = `Assalamu'alaikum ${displayName}, mohon kesediaannya mengisi absensi & materi mengajar (${kelasInfo}) hari ini di Portal MDTA Asy-Syifa Al-Musri'. Terima kasih.`;
+        const msg = `Assalamu'alaikum ${displayName}, mohon kesediaannya mengisi absensi & materi mengajar (${kelasInfo}) hari ini di Portal Terpadu TPA (YAYASAN DARUL ULUM CANGKUANG). Terima kasih.`;
         return API.formatWhatsAppUrl(noWa, msg);
       };
       const buildWaReminderBtnHtml = (kelasInfo) => {
@@ -3441,7 +3441,7 @@
           `Total Tercatat: ${filtered.length} santri`,
         ],
         guruName: 'Guru Piket / Pengampu',
-        kepsekName: (adminSession && (adminSession.nama_lengkap || adminSession.username)) || 'Kepala Madrasah',
+        kepsekName: (root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kepsek_nama) || (adminSession && (adminSession.nama_lengkap || adminSession.username)) || 'Engkok Kosasih',
         columns: [
           { label: 'No', width: 10, align: 'center' },
           { label: 'Nama Santri', width: 56, align: 'left' },
@@ -3516,7 +3516,7 @@
         const c = { Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0 };
         list.forEach((r) => { const s = r.status || 'Hadir'; c[s] = (c[s] || 0) + 1; });
         root.MDTA_EXPORT.shareWhatsAppSummary([
-          `*LAPORAN PRESENSI HARIAN MDTA*`,
+          `*LAPORAN PRESENSI HARIAN TPA*`,
           `Tanggal: ${UI.formatDateShort(localState.activeDateWib || UI.todayISO())}`,
           `Filter: ${progLabel || 'Semua Program'} · ${kelasVal || 'Semua Kelas'}`,
           `Total Tercatat: ${list.length} santri`,
@@ -3596,7 +3596,7 @@
       if (cards.length === 0) { UI.toast('Belum ada kiriman nilai masuk sesuai filter aktif.', 'warn'); return; }
       const { progLabel, kelasVal } = getActiveBerandaFilters();
       const lines = [
-        `*RINGKASAN NILAI MASUK MDTA*`,
+        `*RINGKASAN NILAI MASUK TPA*`,
         `Filter: ${progLabel || 'Semua Program'} · ${kelasVal || 'Semua Kelas'} | Total Paket: ${cards.length}`,
         ``,
       ];
@@ -3672,7 +3672,7 @@
       const { progLabel, kelasVal } = getActiveBerandaFilters();
       const hadirCount = filteredGurus.filter((item) => item.status !== 'Belum Absen').length;
       root.MDTA_EXPORT.shareWhatsAppSummary([
-        `*MONITORING GURU MDTA*`,
+        `*MONITORING GURU TPA*`,
         `Tanggal: ${UI.formatDateShort(UI.todayISO())}`,
         `Filter: ${progLabel || 'Semua Program'} · ${kelasVal || 'Semua Kelas'}`,
         `Guru Sudah Absen: ${hadirCount}/${filteredGurus.length}`,
@@ -3689,12 +3689,12 @@
         if (root.MDTA_AUTH && typeof root.MDTA_AUTH.closeNavDrawer === 'function') root.MDTA_AUTH.closeNavDrawer();
         const cfg = root.MDTA_LEMBAGA ? root.MDTA_LEMBAGA.get() : {};
         const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-        setVal('lembaga-nama', cfg.nama_lembaga);
+        setVal('lembaga-nama', cfg.nama || cfg.nama_lembaga);
         setVal('lembaga-nsm', cfg.nsm);
         setVal('lembaga-alamat', cfg.alamat);
-        setVal('lembaga-kepsek-nama', cfg.kepala_nama);
-        setVal('lembaga-kepsek-nip', cfg.kepala_nip);
-        setVal('lembaga-kota', cfg.kota || 'Bojongsoang');
+        setVal('lembaga-kepsek-nama', cfg.kepsek_nama || cfg.kepala_nama);
+        setVal('lembaga-kepsek-nip', cfg.kepsek_nip || cfg.kepala_nip);
+        setVal('lembaga-kota', cfg.kota || 'Bandung');
         setVal('lembaga-tahun-ajaran', cfg.tahun_ajaran);
         setVal('lembaga-semester', cfg.semester);
         UI.openModal('modal-pengaturan-lembaga');
@@ -3707,10 +3707,13 @@
         e.preventDefault();
         if (root.MDTA_LEMBAGA) {
           root.MDTA_LEMBAGA.save({
+            nama: document.getElementById('lembaga-nama')?.value,
             nama_lembaga: document.getElementById('lembaga-nama')?.value,
             nsm: document.getElementById('lembaga-nsm')?.value,
             alamat: document.getElementById('lembaga-alamat')?.value,
+            kepsek_nama: document.getElementById('lembaga-kepsek-nama')?.value,
             kepala_nama: document.getElementById('lembaga-kepsek-nama')?.value,
+            kepsek_nip: document.getElementById('lembaga-kepsek-nip')?.value,
             kepala_nip: document.getElementById('lembaga-kepsek-nip')?.value,
             kota: document.getElementById('lembaga-kota')?.value,
             tahun_ajaran: document.getElementById('lembaga-tahun-ajaran')?.value,
@@ -4342,7 +4345,7 @@
     const kelasSuffix = localState.santriKelasFilter
       ? `-${localState.santriKelasFilter.replace(/[^a-zA-Z0-9]+/g, '_')}`
       : '';
-    const fileName = `Data-Santri-MDTA${kelasSuffix}.csv`;
+    const fileName = `Data-Santri-TPA${kelasSuffix}.csv`;
     if (root.MDTA_EXPORT && typeof root.MDTA_EXPORT.downloadCSV === 'function') {
       root.MDTA_EXPORT.downloadCSV(fileName, headers, rows);
     }
@@ -6065,7 +6068,7 @@
 
     const progSuffix = localState.rekapProgramFilter ? `-${localState.rekapProgramFilter}` : '';
     const kelasSuffix = selectedKelas ? `-${selectedKelas.replace(/[^a-zA-Z0-9]+/g, '-')}` : '';
-    const fileName = `Rekap-Presensi-MDTA${progSuffix}${kelasSuffix}-${bulanNama}-${tahun}.csv`;
+    const fileName = `Rekap-Presensi-TPA${progSuffix}${kelasSuffix}-${bulanNama}-${tahun}.csv`;
     if (root.MDTA_EXPORT && typeof root.MDTA_EXPORT.downloadCSV === 'function') {
       root.MDTA_EXPORT.downloadCSV(fileName, headers, csvRows);
     }
@@ -6137,9 +6140,9 @@
           <div class="print-signatures">
             <div class="print-sign-box">
               <div>Mengetahui,</div>
-              <div>Kepala Madrasah MDTA</div>
+              <div>Kepala Madrasah</div>
               <div class="print-sign-space"></div>
-              <div><strong>( ____________________ )</strong></div>
+              <div><strong>${UI.esc((root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kepsek_nama) || 'Engkok Kosasih')}</strong></div>
             </div>
             <div class="print-sign-box">
               <div>${UI.esc(CONFIG.INSTITUTION_LOCATION)}</div>
@@ -6190,7 +6193,7 @@
         `Total Kelas: ${grouped.length} | Total Santri: ${flatRows.length}`,
       ],
       guruName: grouped.length === 1 ? grouped[0].guru_pengampu_names : 'Para Guru Pengampu',
-      kepsekName: (adminSession && (adminSession.nama_lengkap || adminSession.username)) || 'Kepala Madrasah',
+      kepsekName: (root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kepsek_nama) || (adminSession && (adminSession.nama_lengkap || adminSession.username)) || 'Engkok Kosasih',
       columns: [
         { label: 'No', width: 10, align: 'center' },
         { label: 'Nama Santri', width: 64, align: 'left' },
@@ -6500,7 +6503,7 @@
     const progSuffix = localState.rekapProgramFilter ? `-${localState.rekapProgramFilter}` : '';
     const kelasVal = (document.getElementById('rekap-kelas-filter')?.value || '').trim();
     const kelasSuffix = kelasVal ? `-${kelasVal.replace(/[^a-zA-Z0-9]+/g, '-')}` : '';
-    a.download = `Rekap-Kehadiran-Guru-MDTA${progSuffix}${kelasSuffix}-${bulanNama}-${tahun}.csv`;
+    a.download = `Rekap-Kehadiran-Guru-TPA${progSuffix}${kelasSuffix}-${bulanNama}-${tahun}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     UI.toast(`File CSV Rekap Guru ${bulanNama} ${tahun} berhasil diunduh.`, 'success');
@@ -6592,10 +6595,10 @@
         </table>
         <div class="print-signatures">
           <div class="print-sign-box">
-            <div>${UI.esc(CONFIG.INSTITUTION_LOCATION)}</div>
-            <div>Kepala Madrasah MDTA</div>
+            <div>${UI.esc((root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kota) || 'Bandung')}</div>
+            <div>Kepala Madrasah</div>
             <div class="print-sign-space"></div>
-            <div><strong>( ____________________ )</strong></div>
+            <div><strong>${UI.esc((root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kepsek_nama) || 'Engkok Kosasih')}</strong></div>
           </div>
         </div>
       </div>
@@ -6620,7 +6623,7 @@
         `Total Guru: ${summaryList.length} | Total Jurnal Materi: ${rows.length}`,
       ],
       guruName: 'Koordinator Guru',
-      kepsekName: (adminSession && (adminSession.nama_lengkap || adminSession.username)) || 'Kepala Madrasah',
+      kepsekName: (root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kepsek_nama) || (adminSession && (adminSession.nama_lengkap || adminSession.username)) || 'Engkok Kosasih',
       columns: [
         { label: 'No', width: 10, align: 'center' },
         { label: 'Tanggal', width: 22, align: 'center' },
@@ -7318,7 +7321,7 @@
           const mVal = (document.getElementById('rekap-nilai-mapel')?.value || '').trim() || 'Semua Mapel';
           const sVal = (document.getElementById('rekap-nilai-semester-filter')?.value || '').trim() || 'Semua Semester';
           const lines = [
-            `*REKAP NILAI & RAPORT MDTA*`,
+            `*REKAP NILAI & RAPORT TPA*`,
             `Filter: ${progLabel} · ${kVal} · ${mVal} · ${sVal} (${tahunVal})`,
             `Total: ${rows.length} entri`,
             ``,
@@ -7349,10 +7352,10 @@
         const nameInp = document.getElementById('upload-pdf-filename');
         if (nameInp) {
           nameInp.value = localState.rekapMode === 'nilai'
-            ? `Rekap-Nilai-MDTA-${UI.todayISO()}.pdf`
+            ? `Rekap-Nilai-TPA-${UI.todayISO()}.pdf`
             : localState.rekapMode === 'guru'
-              ? `Rekap-Kehadiran-Guru-MDTA-${bulanNama}-${tahun}.pdf`
-              : `Rekap-Presensi-MDTA-${bulanNama}-${tahun}.pdf`;
+              ? `Rekap-Kehadiran-Guru-TPA-${bulanNama}-${tahun}.pdf`
+              : `Rekap-Presensi-TPA-${bulanNama}-${tahun}.pdf`;
         }
         if (fileInput) fileInput.value = '';
         UI.openModal('modal-upload-pdf');
@@ -7365,7 +7368,7 @@
     if (uploadForm) {
       uploadForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const filename = document.getElementById('upload-pdf-filename').value.trim() || 'Rekap-Presensi-MDTA.pdf';
+        const filename = document.getElementById('upload-pdf-filename').value.trim() || 'Rekap-Presensi-TPA.pdf';
         const mode = document.querySelector('input[name="uploadPdfMode"]:checked')?.value || 'snapshot';
         const bulan = Number(bulanSelect.value) || 1;
         const tahun = tahunInput.value;

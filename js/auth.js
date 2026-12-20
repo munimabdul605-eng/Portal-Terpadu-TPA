@@ -118,7 +118,7 @@
       const res = await API.ping();
       banner.className = 'inline-alert inline-alert-success';
       if (iconEl) iconEl.innerHTML = '<i data-lucide="check-circle-2" aria-hidden="true" style="width:17px;height:17px;"></i>';
-      textEl.textContent = res.message || 'API Sistem MDTA aktif dan siap digunakan.';
+      textEl.textContent = res.message || 'API Sistem Portal Terpadu TPA aktif dan siap digunakan.';
       if (retryBtn) retryBtn.hidden = true;
       UI.refreshIcons(banner);
     } catch (err) {
@@ -696,7 +696,7 @@
       setTimeout(syncMobileDockActive, 0);
     } else {
       closeNavDrawer();
-      if (greetingTitle) greetingTitle.textContent = "MDTA Asy-Syifa Al-Musri'";
+      if (greetingTitle) greetingTitle.textContent = (CONFIG && CONFIG.APP_NAME) || 'Portal Terpadu TPA';
       if (quickQrBtn) quickQrBtn.hidden = true;
       if (drawerBtn) drawerBtn.hidden = true;
       if (chip) chip.hidden = true;

@@ -10,7 +10,7 @@
   }
 
   function downloadCSV(filename, headers, rows) {
-    const safeName = String(filename || 'ekspor-mdta.csv');
+    const safeName = String(filename || 'ekspor-tpa.csv');
     const hdrLine = (Array.isArray(headers) ? headers : []).map(csvCell).join(',');
     const bodyLines = (Array.isArray(rows) ? rows : []).map((row) =>
       (Array.isArray(row) ? row : []).map(csvCell).join(',')
@@ -29,7 +29,7 @@
   }
 
   function downloadExcelXLSX(filename, sheets) {
-    const safeName = String(filename || 'Laporan-MDTA.xlsx').replace(/\.csv$/i, '.xlsx');
+    const safeName = String(filename || 'Laporan-TPA.xlsx').replace(/\.csv$/i, '.xlsx');
     const sheetList = Array.isArray(sheets) ? sheets : [];
     if (sheetList.length === 0) return null;
 
@@ -72,18 +72,18 @@
 
   function downloadTemplateXLSX(type) {
     if (type === 'santri') {
-      return downloadExcelXLSX('Template-Impor-Santri-MDTA.xlsx', [
+      return downloadExcelXLSX('Template-Impor-Santri-TPA.xlsx', [
         {
           name: 'Data Santri',
           headers: ['nama_lengkap', 'kelas', 'jenis_kelamin', 'alamat', 'no_wa_ortu', 'nis', 'nama_ayah_kandung'],
           rows: [
-            ['Ahmad Fauzi', 'Diniyyah 1', 'L', 'Kp. Cijagra RT 01', '081234567890', '2026001', 'Bpk. Hendra'],
-            ['Siti Aisyah', 'Diniyyah 1', 'P', 'Kp. Bojongsoang RT 03', '081298765432', '2026002', 'Bpk. Yusuf'],
+            ['Ahmad Fauzi', 'Diniyyah 1', 'L', 'Kp. Kekencehan RT 03/01', '081234567890', '2026001', 'Bpk. Hendra'],
+            ['Siti Aisyah', 'Diniyyah 1', 'P', 'Ds. Cangkuang RT 02/01', '081298765432', '2026002', 'Bpk. Yusuf'],
           ],
         },
       ]);
     }
-    return downloadExcelXLSX('Template-Impor-Nilai-MDTA.xlsx', [
+    return downloadExcelXLSX('Template-Impor-Nilai-TPA.xlsx', [
       {
         name: 'Nilai Santri',
         headers: ['nama_lengkap', 'n_harian', 'n_uas', 'n_kehadiran'],
@@ -113,10 +113,14 @@
       return root.MDTA_LEMBAGA.get();
     }
     return {
-      nama: (root.MDTA_CONFIG && root.MDTA_CONFIG.INSTITUTION_NAME) || "MDTA ASY-SYIFA AL-MUSRI'",
-      nsm: '',
-      alamat: (root.MDTA_CONFIG && root.MDTA_CONFIG.INSTITUTION_LOCATION) || 'Bojongsoang, Kab. Bandung - Jawa Barat',
-      kepsek_nama: 'Kepala Madrasah',
+      nama: (root.MDTA_CONFIG && root.MDTA_CONFIG.APP_NAME) || 'Portal Terpadu TPA',
+      yayasan: (root.MDTA_CONFIG && root.MDTA_CONFIG.INSTITUTION_NAME) || 'YAYASAN DARUL ULUM CANGKUANG',
+      nsm: (root.MDTA_CONFIG && root.MDTA_CONFIG.INSTITUTION_NPSN) || '70023603',
+      alamat:
+        (root.MDTA_CONFIG && root.MDTA_CONFIG.INSTITUTION_LOCATION) ||
+        'Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung, RT 03 / RW 01, No. 120',
+      kota: (root.MDTA_CONFIG && root.MDTA_CONFIG.INSTITUTION_KABUPATEN) || 'Bandung',
+      kepsek_nama: (root.MDTA_CONFIG && root.MDTA_CONFIG.KEPSEK_NAME) || 'Engkok Kosasih',
       kepsek_nip: '',
     };
   }
@@ -136,37 +140,45 @@
     const centerX = pageW / 2;
 
     const lembaga = getLembagaInfo();
-    const namaLembaga = String(lembaga.nama || "MDTA ASY-SYIFA AL-MUSRI'");
-    const alamatLembaga = String(lembaga.alamat || 'Bojongsoang, Kabupaten Bandung - Jawa Barat');
-    const nsmLine = lembaga.nsm ? `NSM/NPSN: ${lembaga.nsm} | ` : '';
+    const namaYayasan = String(lembaga.yayasan || 'YAYASAN DARUL ULUM CANGKUANG');
+    const namaLembaga = String(lembaga.nama || 'Portal Terpadu TPA');
+    const alamatLembaga = String(
+      lembaga.alamat || 'Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung, RT 03 / RW 01, No. 120'
+    );
+    const nsmVal = String(lembaga.nsm || '70023603').trim();
+    const nsmLine = nsmVal ? `NPSN: ${nsmVal} | ` : '';
 
-    const title = String(cfg.title || 'LAPORAN RESMI MDTA');
+    const title = String(cfg.title || 'LAPORAN RESMI TPA');
     const metaLines = Array.isArray(cfg.metaLines) ? cfg.metaLines.filter(Boolean) : [];
     const columns = Array.isArray(cfg.columns) ? cfg.columns : [];
     const rows = Array.isArray(cfg.rows) ? cfg.rows : [];
-    const filename = String(cfg.filename || 'Laporan-MDTA.pdf');
+    const filename = String(cfg.filename || 'Laporan-TPA.pdf');
     const guruName = String(cfg.guruName || 'Guru Pengampu');
     const guruNip = String(cfg.guruNip || '');
-    const kepsekName = String(cfg.kepsekName || lembaga.kepsek_nama || 'Kepala Madrasah');
+    const kepsekName = String(cfg.kepsekName || lembaga.kepsek_nama || 'Engkok Kosasih');
     const kepsekNip = String(cfg.kepsekNip || lembaga.kepsek_nip || '');
     const printedDate = String(cfg.printedDate || formatDateIndoShort(new Date()));
-    const kotaLokasi = String(cfg.lokasi || (alamatLembaga.split(',')[0] || 'Bojongsoang').trim());
+    const kotaLokasi = String(cfg.lokasi || lembaga.kota || 'Bandung').trim();
 
     const drawKopSurat = (includeMeta) => {
       let y = 13;
       doc.setTextColor(15, 23, 42);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
-      doc.text('MADRASAH DINIYAH TAKMILIYAH AWALIYAH (MDTA)', centerX, y, { align: 'center' });
+      doc.setFontSize(9.5);
+      doc.text(namaYayasan.toUpperCase(), centerX, y, { align: 'center' });
       y += 5.2;
       doc.setFontSize(14);
       doc.text(namaLembaga.toUpperCase(), centerX, y, { align: 'center' });
       y += 4.5;
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
+      doc.setFontSize(8.2);
       doc.setTextColor(71, 85, 105);
-      doc.text(`${nsmLine}${alamatLembaga}`, centerX, y, { align: 'center' });
-      y += 3.5;
+      const addrLines = doc.splitTextToSize(`${nsmLine}${alamatLembaga}`, contentW);
+      addrLines.forEach((ln) => {
+        doc.text(ln, centerX, y, { align: 'center' });
+        y += 3.8;
+      });
+      y += 0.6;
 
       doc.setDrawColor(15, 23, 42);
       doc.setLineWidth(0.7);
@@ -333,7 +345,7 @@
     doc.setFontSize(8.5);
     doc.setTextColor(15, 23, 42);
     doc.text('Mengetahui,', leftSigX, sigY + 4.5, { align: 'center' });
-    doc.text(`Kepala Madrasah ${namaLembaga}`, leftSigX, sigY + 9, { align: 'center' });
+    doc.text('Kepala Madrasah', leftSigX, sigY + 9, { align: 'center' });
 
     doc.text(`${kotaLokasi}, ${printedDate}`, rightSigX, sigY + 4.5, { align: 'center' });
     doc.text('Guru Pengampu,', rightSigX, sigY + 9, { align: 'center' });
@@ -389,7 +401,7 @@
   }
 
   function downloadSystemBackupJSON(snapshotObj, filename) {
-    const safeName = String(filename || `Backup-Portal-MDTA-${new Date().toISOString().slice(0, 10)}.json`);
+    const safeName = String(filename || `Backup-Portal-TPA-${new Date().toISOString().slice(0, 10)}.json`);
     const jsonStr = JSON.stringify(snapshotObj || {}, null, 2);
     const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -545,7 +557,7 @@
         const idS = escapeHtml(s.id_santri || '-');
         const kelas = escapeHtml(s.kelas || '-');
         const jk = escapeHtml(s.jk_short || (s.jenis_kelamin ? String(s.jenis_kelamin).charAt(0).toUpperCase() : '-'));
-        const token = escapeHtml(s.qr_token || `QR-MDTA-${s.id_santri || idx}`);
+        const token = escapeHtml(s.qr_token || `QR-TPA-${s.id_santri || idx}`);
         return `
           <div class="qr-card" data-qr-idx="${idx}" data-qr-token="${token}">
             <div class="qr-card-head">
@@ -607,7 +619,7 @@
       list.forEach((s, idx) => {
         const slot = win.document.getElementById(`qr-slot-${idx}`);
         if (!slot) return;
-        const tokenVal = String(s.qr_token || `QR-MDTA-${s.id_santri || idx}`);
+        const tokenVal = String(s.qr_token || `QR-TPA-${s.id_santri || idx}`);
         if (typeof root.QRCode === 'function') {
           try {
             new root.QRCode(slot, {

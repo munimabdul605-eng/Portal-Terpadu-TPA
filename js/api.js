@@ -1454,7 +1454,7 @@
       (response.url && response.url.includes('accounts.google.com'))
     ) {
       const err = new Error(
-        'Web App Google Apps Script masih mengarah ke login Google (302 ServiceLogin). Buka Google Sheets "Database Sistem MDTA" > Extensions > Apps Script > Deploy > Manage deployments dan set "Who has access" ke "Anyone".'
+        'Web App Google Apps Script masih mengarah ke login Google (302 ServiceLogin). Buka Google Sheets "Database Sistem TPA" > Extensions > Apps Script > Deploy > Manage deployments dan set "Who has access" ke "Anyone".'
       );
       err.code = 'GAS_AUTH_REDIRECT';
       throw err;
@@ -1723,7 +1723,7 @@
     return [];
   }
 
-  // Normalizer selaras kolom Database Sistem MDTA
+  // Normalizer selaras kolom Database Sistem TPA
   function normalizeJenisKelamin(raw) {
     const s = String(raw || '').trim().toLowerCase();
     if (!s) return '';

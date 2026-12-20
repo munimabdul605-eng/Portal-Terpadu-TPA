@@ -1903,7 +1903,7 @@
         ]);
         const mapelSlug = activeMapel ? `-${activeMapel.replace(/[^a-zA-Z0-9]+/g, '_')}` : '';
         const kelasSlug = activeKelasFilter ? `-${activeKelasFilter.replace(/[^a-zA-Z0-9]+/g, '_')}` : '';
-        const fileName = `Nilai-UAS-MDTA${kelasSlug}${mapelSlug}.csv`;
+        const fileName = `Nilai-UAS-TPA${kelasSlug}${mapelSlug}.csv`;
         if (root.MDTA_EXPORT && typeof root.MDTA_EXPORT.downloadCSV === 'function') {
           root.MDTA_EXPORT.downloadCSV(fileName, headers, csvRows);
         }
@@ -1938,7 +1938,7 @@
         const mapelSlug = activeMapel ? `-${activeMapel.replace(/[^a-zA-Z0-9]+/g, '_')}` : '';
         const kelasSlug = activeKelasFilter ? `-${activeKelasFilter.replace(/[^a-zA-Z0-9]+/g, '_')}` : '';
         if (root.MDTA_EXPORT && typeof root.MDTA_EXPORT.downloadExcelXLSX === 'function') {
-          root.MDTA_EXPORT.downloadExcelXLSX(`Nilai-UAS-MDTA${kelasSlug}${mapelSlug}.xlsx`, [
+          root.MDTA_EXPORT.downloadExcelXLSX(`Nilai-UAS-TPA${kelasSlug}${mapelSlug}.xlsx`, [
             { name: 'Nilai UAS', headers, rows: xlsxRows },
           ]);
           UI.toast(`Excel Nilai UAS (${rowsToExport.length} santri) berhasil diunduh.`, 'success');
@@ -1955,7 +1955,7 @@
         }
         const avg = (rowsToExport.reduce((a, r) => a + (Number(r.nilai_uas) || 0), 0) / rowsToExport.length).toFixed(2);
         const lines = [
-          `*REKAP NILAI UAS MDTA*`,
+          `*REKAP NILAI UAS TPA*`,
           `Kelas: ${activeKelasFilter || 'Semua'} | Mapel: ${activeMapel || 'Umum'}`,
           `Jumlah Santri: ${rowsToExport.length} | Rata-rata: ${avg}`,
           ``,
@@ -2613,7 +2613,7 @@
           <div class="print-kop">
             <div>
               <h2 class="print-kop-title">${UI.esc(CONFIG.INSTITUTION_NAME)}</h2>
-              <p class="print-kop-sub">Laporan Rekapitulasi Nilai Raport Santri Madrasah Diniyah Takmiliyah Awaliyah (MDTA)</p>
+              <p class="print-kop-sub">Laporan Rekapitulasi Nilai Raport Santri — Portal Terpadu TPA (NPSN: 70023603)</p>
               <p id="${scope}-raport-print-meta" class="print-kop-sub"></p>
             </div>
             <div style="text-align:right;font-size:9pt;">
@@ -2856,12 +2856,12 @@
           <div class="print-signatures">
             <div class="print-sign-box">
               <div>Mengetahui,</div>
-              <div>Kepala Madrasah MDTA</div>
+              <div>Kepala Madrasah</div>
               <div class="print-sign-space"></div>
-              <div><strong>( ____________________ )</strong></div>
+              <div><strong>${UI.esc((root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kepsek_nama) || 'Engkok Kosasih')}</strong></div>
             </div>
             <div class="print-sign-box">
-              <div>Bojongsoang, ${UI.esc(UI.formatDateShort(new Date()))}</div>
+              <div>${UI.esc((root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.get().kota) || 'Bandung')}, ${UI.esc(UI.formatDateShort(new Date()))}</div>
               <div>Guru Pengampu / Wali Kelas</div>
               <div class="print-sign-space"></div>
               <div><strong id="${scope}-raport-print-sign-guru">${UI.esc(session.nama_lengkap || session.username || '( ____________________ )')}</strong></div>
@@ -4110,10 +4110,10 @@
         return;
       }
 
-      const mapel = mapelInput.value.trim() || 'Penilaian MDTA';
+      const mapel = mapelInput.value.trim() || 'Penilaian TPA';
       const kelasTitle = filterK || (scope === 'guru' ? (getAllowedClasses(scope)[0] || '-') : 'Semua');
       const lines = [
-        `*REKAP NILAI RAPORT MDTA ASY SYIFA AL MUSRI'*`,
+        `*REKAP NILAI RAPORT PORTAL TERPADU TPA*`,
         `Mapel: ${mapel} | Kelas: ${kelasTitle} | ${semSelect.value} ${tahunInput.value.trim()}`,
         `Bobot: Harian ${w.harian}% / UAS ${w.uas}% / Kehadiran ${w.absensi}%`,
         '----------------------------------------',
@@ -4320,10 +4320,10 @@
           UI.toast('Tidak ada baris santri bernilai untuk dibagikan.', 'warn');
           return;
         }
-        const mapel = mapelInput.value.trim() || 'Penilaian MDTA';
+        const mapel = mapelInput.value.trim() || 'Penilaian TPA';
         const kelasTitle = kelasFilter.value || (scope === 'guru' ? (getAllowedClasses(scope)[0] || '-') : 'Semua');
         const lines = [
-          `*LEGER NILAI RAPORT MDTA*`,
+          `*LEGER NILAI RAPORT TPA*`,
           `Mapel: ${mapel} | Kelas: ${kelasTitle} | ${semSelect.value} ${tahunInput.value.trim()}`,
           ``,
         ];
