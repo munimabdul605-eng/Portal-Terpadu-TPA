@@ -1,0 +1,613 @@
+/* ============================================================================
+   MOBILE LAYOUT (max-width: 959px) - ASISTEN GURU V2 + FLOATING CAPSULE DOCK
+   ============================================================================ */
+
+body {
+  background: var(--bg-canvas);
+  padding: 0;
+  margin: 0;
+}
+
+.app-shell,
+body.is-authenticated .app-shell {
+  max-width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--bg-canvas);
+  box-shadow: none;
+  display: block;
+}
+
+.main-sheet,
+body.is-authenticated .main-sheet {
+  width: 100%;
+  min-width: 0;
+  border-radius: 0;
+  background: var(--bg-canvas);
+  box-shadow: none;
+}
+
+/* Hapus tombol hamburger kiri atas */
+#btn-nav-drawer,
+.drawer-trigger-btn {
+  display: none !important;
+}
+
+/* Topbar Asisten Guru: Kiri Logo + Sapaan Nama Depan & Tanggal, Kanan Tombol Bulat */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(248, 250, 252, 0.96);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  padding: 0;
+}
+
+html.dark .site-header {
+  background: rgba(15, 23, 42, 0.96);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.site-header .header-inner {
+  padding: 10px 14px;
+  gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.brand-text {
+  display: none !important;
+}
+
+.header-logo-frame {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.header-greeting-wrap {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.header-greeting-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-greeting-date {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Tombol Kanan Bulat Ringkas */
+#btn-header-quick-qr,
+#btn-theme-toggle {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-bg);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+#btn-theme-toggle #theme-toggle-label {
+  display: none;
+}
+
+#header-user-chip {
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  background: var(--surface-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#header-user-chip[hidden] {
+  display: none !important;
+}
+
+#header-user-chip .header-chip-name,
+#header-user-chip .user-role-tag {
+  display: none !important;
+}
+
+#header-user-chip .user-avatar-circle {
+  width: 34px;
+  height: 34px;
+  font-size: 0.82rem;
+}
+
+/* Padding bawah agar footer tidak terintip di bawah kapsul melayang */
+body.is-authenticated .app-main {
+  padding: 12px 14px 112px;
+}
+
+body.is-authenticated .site-footer {
+  padding-bottom: 100px;
+}
+
+/* Floating Capsule Bottom Bar (match actual index.html markup: .mobile-dock > .dock-btn) */
+#mobile-bottom-dock.mobile-dock-wrap {
+  position: fixed;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 14px;
+  width: calc(100% - 28px);
+  max-width: 440px;
+  transform: translateX(-50%) !important;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#mobile-bottom-dock.mobile-dock-wrap[hidden] {
+  display: none !important;
+}
+
+#mobile-bottom-dock .mobile-dock {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 440px;
+  height: 62px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+}
+
+#mobile-bottom-dock .mobile-dock[hidden] {
+  display: none !important;
+}
+
+html.dark #mobile-bottom-dock .mobile-dock {
+  background: rgba(15, 23, 42, 0.97);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+}
+
+#mobile-bottom-dock .dock-btn,
+#mobile-bottom-dock .mobile-dock-btn {
+  width: 100%;
+  height: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  color: #475569;
+  border: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+html.dark #mobile-bottom-dock .dock-btn,
+html.dark #mobile-bottom-dock .mobile-dock-btn {
+  color: #94A3B8;
+}
+
+#mobile-bottom-dock .dock-btn svg,
+#mobile-bottom-dock .mobile-dock-btn svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+#mobile-bottom-dock .dock-btn.active,
+#mobile-bottom-dock .mobile-dock-btn.active {
+  background: #059669;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+}
+
+html.dark #mobile-bottom-dock .dock-btn.active,
+html.dark #mobile-bottom-dock .mobile-dock-btn.active {
+  background: #10B981;
+  color: #052E16;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.34);
+}
+
+/* Snackbar / Toast di atas Floating Capsule */
+#toast-container {
+  bottom: 90px !important;
+  left: 14px !important;
+  right: 14px !important;
+  max-width: none !important;
+  z-index: 950;
+}
+
+/* Modal scrollable di layar mobile pendek */
+.modal-panel,
+.modal-dialog,
+.modal-card {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+/* Grid Kartu Fitur 2-Kolom di Mobile */
+#guru-beranda-section {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#guru-beranda-section .status-pill-bar,
+#guru-beranda-section .home-features-section {
+  margin-bottom: 4px;
+}
+
+.home-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Segmented Tab 1 Baris Ketat di Mobile (390px) */
+#kepsek-report-tabs,
+#rekap-mode-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100%;
+}
+
+#btn-kepsek-mode-guru {
+  grid-column: auto !important;
+}
+
+#kepsek-report-tabs .report-mode-btn,
+#rekap-mode-tabs .report-mode-btn {
+  white-space: nowrap !important;
+  font-size: 11.5px !important;
+  padding: 8px 4px !important;
+  min-width: 0;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#rekap-mode-tabs .report-mode-btn svg {
+  display: none;
+}
+
+#kepsek-report-tabs .report-mode-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Mobile Header Touch Targets & Dark Mode Border */
+#btn-theme-toggle,
+#btn-header-quick-qr {
+  min-width: 42px !important;
+  min-height: 42px !important;
+  width: 42px;
+  height: 42px;
+}
+
+html.dark #btn-theme-toggle,
+html.dark #btn-header-quick-qr {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #F8FAFC !important;
+}
+
+/* Mobile Drawer Explicit High-Contrast Light & Dark */
+.nav-drawer {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-right: 1px solid #E2E8F0 !important;
+}
+.nav-drawer .drawer-head {
+  background: #F8FAFC !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+.nav-drawer .drawer-profile-name { color: #0F172A !important; }
+.nav-drawer .drawer-profile-role,
+.nav-drawer .drawer-profile-kelas,
+.nav-drawer .drawer-section-label { color: #475569 !important; }
+.nav-drawer .drawer-nav-item { color: #334155 !important; }
+#app-nav-drawer .drawer-nav-item[aria-selected="true"],
+#app-nav-drawer .drawer-nav-item.is-active,
+#app-nav-drawer .portal-tablist.drawer-nav-list .tab-btn[aria-selected="true"] {
+  background: rgba(5, 150, 105, 0.12) !important;
+  border: 1px solid rgba(5, 150, 105, 0.28) !important;
+  color: #047857 !important;
+}
+#app-nav-drawer .drawer-nav-item[aria-selected="true"] span,
+#app-nav-drawer .drawer-nav-item[aria-selected="true"] svg,
+#app-nav-drawer .portal-tablist.drawer-nav-list .tab-btn[aria-selected="true"] span,
+#app-nav-drawer .portal-tablist.drawer-nav-list .tab-btn[aria-selected="true"] svg {
+  color: #047857 !important;
+}
+.nav-drawer #btn-close-nav-drawer {
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0F172A !important;
+}
+
+html.dark .nav-drawer {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.dark .nav-drawer .drawer-head {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.dark .nav-drawer .drawer-profile-name { color: #F8FAFC !important; }
+html.dark .nav-drawer .drawer-profile-role,
+html.dark .nav-drawer .drawer-profile-kelas,
+html.dark .nav-drawer .drawer-section-label { color: #94A3B8 !important; }
+html.dark .nav-drawer .drawer-nav-item { color: #CBD5E1 !important; }
+html.dark #app-nav-drawer .drawer-nav-item[aria-selected="true"],
+html.dark #app-nav-drawer .drawer-nav-item.is-active,
+html.dark #app-nav-drawer .portal-tablist.drawer-nav-list .tab-btn[aria-selected="true"] {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  color: #34D399 !important;
+}
+html.dark #app-nav-drawer .drawer-nav-item[aria-selected="true"] span,
+html.dark #app-nav-drawer .drawer-nav-item[aria-selected="true"] svg,
+html.dark #app-nav-drawer .portal-tablist.drawer-nav-list .tab-btn[aria-selected="true"] span,
+html.dark #app-nav-drawer .portal-tablist.drawer-nav-list .tab-btn[aria-selected="true"] svg {
+  color: #34D399 !important;
+}
+html.dark .nav-drawer #btn-close-nav-drawer {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F8FAFC !important;
+}
+
+/* Mobile Compact 2-Column Grids (Density Fix) */
+#admin-panel-santri .section-toolbar .toolbar-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+#admin-panel-rekap .filter-grid,
+#admin-panel-rekap .rekap-filter-grid,
+#modal-uas-history .form-grid,
+#modal-raport-history .form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.raport-weights-grid,
+.weight-inputs-grid,
+.bobot-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+/* No nested scroll inside Mobile Bottom Sheet modals */
+.hist-modal-list-scroll {
+  max-height: none !important;
+  overflow-y: visible !important;
+}
+
+/* Compact Calculator Card Rows on Mobile */
+#guru-uas-tbody tr,
+#admin-uas-tbody tr,
+#guru-raport-tbody tr,
+#admin-raport-tbody tr {
+  padding: 10px !important;
+  gap: 6px !important;
+}
+
+#kepsek-report-tabs .mode-count-pill {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+
+/* Logo Transparan & Utuh di Mobile */
+.header-logo-frame,
+.app-splash-logo {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+
+.header-logo-frame img,
+.app-splash-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* Anti-Slop Mobile Polish: 44px touch targets & zero horizontal body overflow */
+html,
+body {
+  overflow-x: clip;
+}
+
+.btn,
+.input-control,
+.select-control,
+.cselect-trigger,
+.filter-chip {
+  min-height: 44px;
+}
+
+.table-responsive,
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#btn-save-absensi-guru {
+  width: 100%;
+}
+
+#guru-absen-history-list .history-item,
+#guru-absen-history-list > div {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* Native App Bottom-Sheet Modals (Mobile) */
+.modal-backdrop {
+  align-items: flex-end !important;
+  padding: 0 !important;
+}
+
+.modal-backdrop .modal-panel,
+.modal-backdrop .modal-dialog,
+.modal-backdrop .modal-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 92dvh !important;
+  border-radius: 20px 20px 0 0 !important;
+  display: flex;
+  flex-direction: column;
+  margin: 0 !important;
+}
+
+.modal-backdrop .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface-bg, #ffffff);
+  border-radius: 20px 20px 0 0;
+}
+
+.modal-backdrop .modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-backdrop .modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--surface-bg, #ffffff);
+}
+
+html.dark .modal-backdrop .modal-header,
+html.dark .modal-backdrop .modal-footer {
+  background: var(--surface-bg, #111827);
+}
+
+/* Swipeable Filter Chips & App-Main Bottom Padding */
+.filter-chip-row {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.filter-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.app-main {
+  padding-bottom: 108px !important;
+}
+
+/* 1. Zero Nested Cards & Compact Subtitles on Mobile */
+.surface-card .sub-surface {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 0;
+}
+
+.surface-card .sub-surface:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+html.dark .surface-card .sub-surface {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 2. Compact 2-Column Filter Grids */
+.form-grid-2,
+.calc-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 3. Compact Native List Items for Tables & Anti-Auto-Zoom Inputs */
+.mobile-cards-table tbody tr {
+  padding: 10px 12px;
+  border-radius: 14px;
+  gap: 6px;
+}
+
+.input-control,
+.select-control,
+.textarea-control {
+  font-size: 15px;
+}

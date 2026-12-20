@@ -1,0 +1,235 @@
+/* ==========================================================================
+   Sistem Madrasah (MDTA) - MDTA ASY-SYIFA AL-MUSRI'
+   Design Tokens: Emerald Madrasah Minimalist System (Light & Dark Mode)
+   Semua pasangan teks memenuhi WCAG AA >= 4.5:1
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('../libs/Poppins-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+html.light {
+  color-scheme: light;
+
+  /* Referensi Kanvas Bersih & Aksen Emerald Madrasah (Light) */
+  --canvas-bg: #F8FAFC;
+  --shell-dark: #0F172A;
+  --sheet-bg: #FFFFFF;
+  --muted-bg: #F1F5F9;
+  --sky-card: #ECFDF5;
+  --sky-line: #10B981;
+  --sky-text: #047857;
+  --sky-cta: #D1FAE5;
+  --lavender-card: #EEF2FF;
+  --lavender-text: #4F46E5;
+  --mint-card: #ECFDF5;
+  --mint-text: #059669;
+  --butter-card: #FFFBEB;
+  --butter-text: #B45309;
+  --cream-logo: #ECFDF5;
+  --danger-bg: #FEF2F2;
+  --danger-text: #DC2626;
+  --text-main: #0F172A;
+  --text-sub: #475569;
+  --border: #E2E8F0;
+  --input-bg: #F8FAFC;
+
+  /* Permukaan & Latar Bersih MDTA */
+  --bg-canvas: #F8FAFC;
+  --bg-mesh-gradient: none;
+  --bg-band: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-subsurface: #F1F5F9;
+  --bg-subsurface-hover: #E2E8F0;
+  --bg-header: #FFFFFF;
+  --bg-hover: rgba(15, 23, 42, 0.04);
+
+  /* Token Permukaan Solid Ringan GPU */
+  --glass-card-bg: rgba(255, 255, 255, 0.96);
+  --glass-subcard-bg: #F8FAFC;
+  --glass-subcard-hover: #F1F5F9;
+  --glass-control-bg: #FFFFFF;
+  --glass-input-bg: #F8FAFC;
+  --glass-table-bg: #FFFFFF;
+  --glass-table-head-bg: #F8FAFC;
+  --glass-border: #E2E8F0;
+  --glass-inner-border: #E2E8F0;
+  --glass-card-sheen: none;
+  --glass-grain-image: none;
+
+  /* Teks & Kontras Tinggi */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Garis & Batas Kontrol */
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-control: #CBD5E1;
+  --border-hover: #059669;
+
+  /* Tombol Utama & Aksen Emerald Madrasah */
+  --btn-primary-bg: #059669;
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-hover: #047857;
+
+  --accent-brand: #059669;
+  --accent-brand-hover: #047857;
+  --accent-brand-text: #FFFFFF;
+  --accent-brand-soft: #ECFDF5;
+  --accent-brand-ink: #047857;
+  --accent-brand-border: #A7F3D0;
+  --accent-lime: #10B981;
+
+  --focus-ring: #059669;
+
+  /* Status Presensi & Penilaian Semantik */
+  --status-hadir-fg: #047857;
+  --status-hadir-bg: #ECFDF5;
+  --status-hadir-bd: #A7F3D0;
+
+  --status-izin-fg: #1D4ED8;
+  --status-izin-bg: #EFF6FF;
+  --status-izin-bd: #BFDBFE;
+
+  --status-sakit-fg: #B45309;
+  --status-sakit-bg: #FFFBEB;
+  --status-sakit-bd: #FDE68A;
+
+  --status-alpa-fg: #DC2626;
+  --status-alpa-bg: #FEF2F2;
+  --status-alpa-bd: #FECACA;
+
+  /* Modal & Bayangan */
+  --modal-backdrop: rgba(15, 23, 42, 0.52);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-subcard: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
+  --spotlight-color: rgba(16, 185, 129, 0.10);
+
+  /* Skala Font, Radius & Spasi */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Inter', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-smooth: 340ms;
+  --ripple-light: rgba(255, 255, 255, 0.34);
+  --ripple-dark: rgba(15, 23, 42, 0.14);
+  --focus-halo: rgba(5, 150, 105, 0.20);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* Referensi Kanvas & Kartu Dark Mode Kontras Lembut */
+  --canvas-bg: #0F172A;
+  --shell-dark: #1E293B;
+  --sheet-bg: #0F172A;
+  --muted-bg: #1E293B;
+  --sky-card: #064E3B;
+  --sky-line: #10B981;
+  --sky-text: #6EE7B7;
+  --sky-cta: #10B981;
+  --lavender-card: #1E1B4B;
+  --lavender-text: #A5B4FC;
+  --mint-card: #064E3B;
+  --mint-text: #6EE7B7;
+  --butter-card: #451A03;
+  --butter-text: #FCD34D;
+  --cream-logo: #064E3B;
+  --danger-bg: #450A0A;
+  --danger-text: #FCA5A5;
+  --text-main: #F8FAFC;
+  --text-sub: #CBD5E1;
+  --border: #334155;
+  --input-bg: #1E293B;
+
+  --bg-canvas: #0F172A;
+  --bg-mesh-gradient: none;
+  --bg-band: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-subsurface: #1E293B;
+  --bg-subsurface-hover: #334155;
+  --bg-header: #0F172A;
+  --bg-hover: rgba(248, 250, 252, 0.06);
+
+  --glass-card-bg: #1E293B;
+  --glass-subcard-bg: #0F172A;
+  --glass-subcard-hover: #334155;
+  --glass-control-bg: #1E293B;
+  --glass-input-bg: #0F172A;
+  --glass-table-bg: #1E293B;
+  --glass-table-head-bg: #0F172A;
+  --glass-border: #334155;
+  --glass-inner-border: #334155;
+  --glass-card-sheen: none;
+  --glass-grain-image: none;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --border-subtle: #334155;
+  --border-strong: #475569;
+  --border-control: #475569;
+  --border-hover: #10B981;
+
+  --btn-primary-bg: #10B981;
+  --btn-primary-text: #06281E;
+  --btn-primary-hover: #34D399;
+
+  --accent-brand: #10B981;
+  --accent-brand-hover: #34D399;
+  --accent-brand-text: #06281E;
+  --accent-brand-soft: #064E3B;
+  --accent-brand-ink: #6EE7B7;
+  --accent-brand-border: #059669;
+  --accent-lime: #34D399;
+
+  --focus-ring: #10B981;
+
+  --status-hadir-fg: #6EE7B7;
+  --status-hadir-bg: #064E3B;
+  --status-hadir-bd: #059669;
+
+  --status-izin-fg: #93C5FD;
+  --status-izin-bg: #172554;
+  --status-izin-bd: #1D4ED8;
+
+  --status-sakit-fg: #FCD34D;
+  --status-sakit-bg: #451A03;
+  --status-sakit-bd: #B45309;
+
+  --status-alpa-fg: #FCA5A5;
+  --status-alpa-bg: #450A0A;
+  --status-alpa-bd: #DC2626;
+
+  --modal-backdrop: rgba(2, 6, 23, 0.78);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.40);
+  --shadow-subcard: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --spotlight-color: rgba(16, 185, 129, 0.08);
+  --ripple-light: rgba(255, 255, 255, 0.24);
+  --ripple-dark: rgba(16, 185, 129, 0.18);
+  --focus-halo: rgba(16, 185, 129, 0.22);
+}

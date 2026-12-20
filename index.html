@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MDTA ASY SYIFA AL MUSRI': Portal Digital Madrasah &amp; Penilaian Raport</title>
+  <meta name="description" content="Portal Digital MDTA ASY SYIFA AL MUSRI' (Bojongsoang, Kab. Bandung): Presensi Santri QR, Pelaporan Guru ke Kepala Madrasah, Database Santri, Rekap Laporan, Kalkulator UAS, dan Penilaian Raport." />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#059669" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mdta_theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.remove('light');
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="dns-prefetch" href="https://script.google.com" />
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+
+  <link rel="stylesheet" href="./css/tokens.css?v=20261219-01" />
+  <link rel="stylesheet" href="./libs/lenis.css" />
+  <link rel="stylesheet" href="./css/style.css?v=20261219-02" />
+  <link rel="stylesheet" href="./css/desktop.css?v=20261219-02" media="(min-width: 960px)" />
+  <link rel="stylesheet" href="./css/mobile.css?v=20261219-02" media="(max-width: 959px)" />
+
+  <script defer src="./libs/lucide.min.js"></script>
+  <script defer src="./libs/qrcode.min.js"></script>
+  <script defer src="./libs/html5-qrcode.min.js"></script>
+  <script defer src="./libs/jspdf.umd.min.js"></script>
+  <script defer src="./libs/jspdf.plugin.autotable.min.js"></script>
+  <script defer src="./libs/xlsx.full.min.js"></script>
+  <script defer src="./libs/pdf.min.js"></script>
+  <script defer src="./libs/gsap.min.js"></script>
+  <script defer src="./libs/ScrollTrigger.min.js"></script>
+  <script defer src="./libs/lenis.min.js"></script>
+
+  <script defer src="./js/config.js?v=20261219-01"></script>
+  <script defer src="./js/offline-queue.js?v=20261220-01"></script>
+  <script defer src="./js/lembaga-settings.js?v=20261219-01"></script>
+  <script defer src="./js/api.js?v=20261220-01"></script>
+  <script defer src="./js/export-utils.js?v=20261219-01"></script>
+  <script defer src="./js/calculators.js?v=20261220-03"></script>
+  <script defer src="./js/admin.js?v=20261220-02"></script>
+  <script defer src="./js/guru.js?v=20261219-01"></script>
+  <script defer src="./js/motion-effects.js?v=20261219-01"></script>
+  <script defer src="./js/auth.js?v=20261219-01"></script>
+</head>
+<body>
+  <div id="appSplashScreen" class="app-splash-screen no-print" aria-hidden="true">
+    <div class="app-splash-inner">
+      <div class="app-splash-logo">
+        <img src="./assets/logo-mdta-asy-syifa.png" alt="Logo MDTA Asy-Syifa Al-Musri'" width="64" height="64" />
+      </div>
+      <h1 class="app-splash-title">MDTA Asy-Syifa Al-Musri'</h1>
+      <p class="app-splash-sub">Portal Digital Madrasah</p>
+      <div class="app-splash-bar"><div class="app-splash-bar-fill"></div></div>
+    </div>
+  </div>
+  <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+  <div id="app-drawer-backdrop" class="drawer-backdrop no-print" hidden></div>
+
+  <div class="app-shell">
+    <!-- ===================================================================
+         SLIDE-OUT DRAWER NAVIGASI / DESKTOP OBSIDIAN LEFT RAIL
+         =================================================================== -->
+    <aside id="app-nav-drawer" class="nav-drawer no-print" role="dialog" aria-modal="true" aria-label="Menu Navigasi Portal" data-lenis-prevent hidden>
+      <div class="rail-brand-badge" aria-hidden="true" title="MDTA ASY SYIFA AL MUSRI'">
+        <img src="./assets/logo-mdta-asy-syifa.png" alt="" width="30" height="30" />
+      </div>
+      <div class="drawer-head">
+        <div class="drawer-profile-card">
+          <div id="drawer-user-avatar" class="drawer-avatar-box" aria-hidden="true">U</div>
+          <div style="min-width:0;flex:1;">
+            <div id="drawer-user-name" class="drawer-profile-name">-</div>
+            <div id="drawer-user-role" class="drawer-profile-role">-</div>
+            <div id="drawer-user-kelas" class="drawer-profile-kelas" hidden></div>
+          </div>
+        </div>
+        <button id="btn-close-nav-drawer" type="button" class="btn btn-secondary btn-icon modal-close-touch" aria-label="Tutup menu navigasi">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div id="drawer-menu-admin" class="drawer-menu-group" hidden>
+          <div class="drawer-section-label">Menu Kepala Madrasah &amp; Admin</div>
+          <div id="admin-tablist" class="portal-tablist drawer-nav-list" role="tablist" aria-label="Menu Portal Kepala Madrasah">
+            <span class="tab-sliding-indicator" aria-hidden="true"></span>
+            <button type="button" role="tab" id="admin-tab-dashboard" class="tab-btn drawer-nav-item" data-tab="dashboard" title="Beranda Laporan" data-tooltip="Beranda Laporan" aria-selected="true" aria-controls="admin-panel-dashboard" tabindex="0">
+              <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Beranda Laporan</span>
+              <span class="tab-label-mobile">Beranda Laporan</span>
+            </button>
+            <button type="button" role="tab" id="admin-tab-santri" class="tab-btn drawer-nav-item" data-tab="santri" title="Data Santri" data-tooltip="Data Santri" aria-selected="false" aria-controls="admin-panel-santri" tabindex="-1">
+              <i data-lucide="users" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Data Santri</span>
+              <span class="tab-label-mobile">Data Santri</span>
+            </button>
+            <button type="button" role="tab" id="admin-tab-rekap" class="tab-btn drawer-nav-item" data-tab="rekap" title="Rekap Bulanan" data-tooltip="Rekap Bulanan" aria-selected="false" aria-controls="admin-panel-rekap" tabindex="-1">
+              <i data-lucide="file-bar-chart-2" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Rekap Bulanan</span>
+              <span class="tab-label-mobile">Rekap Bulanan</span>
+            </button>
+            <button type="button" role="tab" id="admin-tab-kelas" class="tab-btn drawer-nav-item" data-tab="kelas" title="Kelas &amp; Guru" data-tooltip="Kelas &amp; Guru" aria-selected="false" aria-controls="admin-panel-kelas" tabindex="-1">
+              <i data-lucide="book-open" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Kelas &amp; Guru</span>
+              <span class="tab-label-mobile">Kelas &amp; Guru</span>
+            </button>
+            <button type="button" role="tab" id="admin-tab-akun" class="tab-btn drawer-nav-item" data-tab="akun" title="Akun Guru" data-tooltip="Akun Guru" aria-selected="false" aria-controls="admin-panel-akun" tabindex="-1">
+              <i data-lucide="user-cog" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Akun Guru</span>
+              <span class="tab-label-mobile">Akun Guru</span>
+            </button>
+          </div>
+
+          <div class="drawer-section-label" style="margin-top:12px;">Alat Hitung &amp; Arsip</div>
+          <div class="drawer-nav-list">
+            <button id="btn-drawer-admin-uas" type="button" class="drawer-nav-item" data-admin-calc-drawer="uas" title="Kalkulator UAS" data-tooltip="Kalkulator UAS">
+              <i data-lucide="calculator" aria-hidden="true"></i>
+              <span>Kalkulator UAS</span>
+            </button>
+            <button id="btn-drawer-admin-raport" type="button" class="drawer-nav-item" data-admin-calc-drawer="raport" title="Kalkulator Raport" data-tooltip="Kalkulator Raport">
+              <i data-lucide="clipboard-list" aria-hidden="true"></i>
+              <span>Kalkulator Raport</span>
+            </button>
+            <button id="btn-arsip-drive" type="button" class="drawer-nav-item" title="Arsip Dokumen Drive" data-tooltip="Arsip Dokumen Drive" aria-haspopup="dialog" aria-controls="modal-arsip-drive" aria-label="Arsip Dokumen Drive" hidden>
+              <i data-lucide="folder-archive" aria-hidden="true"></i>
+              <span>Arsip Dokumen Drive</span>
+            </button>
+            <button id="btn-admin-backup-all-data" type="button" class="drawer-nav-item" title="Unduh Backup Seluruh Data" data-tooltip="Unduh Backup Data" aria-label="Unduh Backup Seluruh Data">
+              <i data-lucide="database-backup" aria-hidden="true"></i>
+              <span>Unduh Backup Data</span>
+            </button>
+            <button id="btn-admin-restore-backup" type="button" class="drawer-nav-item" title="Pulihkan Backup JSON" data-tooltip="Pulihkan Backup" aria-label="Pulihkan Backup JSON">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>Pulihkan Backup JSON</span>
+            </button>
+            <button id="btn-admin-lembaga-settings" type="button" class="drawer-nav-item" title="Pengaturan Lembaga" data-tooltip="Pengaturan Lembaga" aria-label="Pengaturan Lembaga">
+              <i data-lucide="settings" aria-hidden="true"></i>
+              <span>Pengaturan Lembaga</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="drawer-menu-guru" class="drawer-menu-group" hidden>
+          <div class="drawer-section-label">Menu Portal Guru</div>
+          <div id="guru-tablist" class="portal-tablist drawer-nav-list" role="tablist" aria-label="Menu Portal Guru">
+            <span class="tab-sliding-indicator" aria-hidden="true"></span>
+            <button type="button" role="tab" id="guru-tab-presensi" class="tab-btn drawer-nav-item" data-tab="presensi" title="Presensi Santri" data-tooltip="Presensi Santri" aria-selected="true" aria-controls="guru-panel-presensi" tabindex="0">
+              <i data-lucide="qr-code" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Presensi Santri</span>
+              <span class="tab-label-mobile">Presensi Santri</span>
+            </button>
+            <button type="button" role="tab" id="guru-tab-absen-guru" class="tab-btn drawer-nav-item" data-tab="absen-guru" title="Absen &amp; Materi Guru" data-tooltip="Absen &amp; Materi Guru" aria-selected="false" aria-controls="guru-panel-absen-guru" tabindex="-1">
+              <i data-lucide="book-check" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Absen &amp; Materi Guru</span>
+              <span class="tab-label-mobile">Absen &amp; Materi Guru</span>
+            </button>
+            <button type="button" role="tab" id="guru-tab-uas" class="tab-btn drawer-nav-item" data-tab="uas" title="Kalkulator UAS" data-tooltip="Kalkulator UAS" aria-selected="false" aria-controls="guru-panel-uas" tabindex="-1">
+              <i data-lucide="calculator" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Kalkulator UAS</span>
+              <span class="tab-label-mobile">Kalkulator UAS</span>
+            </button>
+            <button type="button" role="tab" id="guru-tab-raport" class="tab-btn drawer-nav-item" data-tab="raport" title="Kalkulator Raport" data-tooltip="Kalkulator Raport" aria-selected="false" aria-controls="guru-panel-raport" tabindex="-1">
+              <i data-lucide="clipboard-list" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Kalkulator Raport</span>
+              <span class="tab-label-mobile">Kalkulator Raport</span>
+            </button>
+            <button type="button" role="tab" id="guru-tab-profil" class="tab-btn drawer-nav-item" data-tab="profil" title="Profil Saya" data-tooltip="Profil Saya" aria-selected="false" aria-controls="guru-panel-profil" tabindex="-1">
+              <i data-lucide="user-circle" aria-hidden="true"></i>
+              <span class="tab-label-desktop">Profil Saya</span>
+              <span class="tab-label-mobile">Profil Saya</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button id="btn-logout" type="button" class="btn btn-danger" style="width:100%;" title="Keluar" data-tooltip="Keluar" aria-label="Keluar dari akun" hidden>
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-sheet">
+      <!-- ===================================================================
+           STICKY HEADER + INDIKATOR PROGRESS BAR GULIR DI ATAS HEADER
+           =================================================================== -->
+      <header class="site-header">
+        <div class="scroll-progress-track" aria-hidden="true">
+          <div id="scroll-progress-bar"></div>
+        </div>
+
+        <div class="header-inner">
+          <div class="brand-group">
+            <button id="btn-nav-drawer" type="button" class="btn btn-secondary btn-icon drawer-trigger-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="app-nav-drawer" hidden>
+              <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+            <div class="header-logo-frame">
+              <img
+                src="./assets/logo-mdta-asy-syifa.png"
+                alt="Logo MDTA ASY SYIFA AL MUSRI'"
+                width="375"
+                height="375"
+                class="header-logo-img"
+              />
+            </div>
+            <div class="brand-text">
+              <span class="brand-title">MDTA ASY SYIFA AL MUSRI'</span>
+              <span class="brand-subtitle">Portal Digital Madrasah &amp; Penilaian Raport</span>
+            </div>
+            <div class="header-greeting-wrap">
+              <span id="header-greeting-title" class="header-greeting-title">Portal MDTA</span>
+              <span id="header-greeting-date" class="header-greeting-date">-</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <span id="offline-queue-badge" class="offline-queue-pill" hidden>
+              <i data-lucide="wifi-off" aria-hidden="true" style="width:13px;height:13px;"></i>
+              <span>Antrean: <strong id="offline-queue-count">0</strong></span>
+            </span>
+            <button id="btn-flush-offline-queue" type="button" class="btn btn-secondary btn-sm" hidden>
+              <i data-lucide="send" aria-hidden="true"></i>
+              <span>Kirim Ulang</span>
+            </button>
+            <button id="btn-header-quick-qr" type="button" class="btn btn-secondary btn-icon" aria-label="Pintasan Scan QR" title="Scan QR Santri" hidden>
+              <i data-lucide="qr-code" aria-hidden="true"></i>
+            </button>
+            <button id="btn-theme-toggle" type="button" class="btn btn-secondary" aria-pressed="false" aria-label="Aktifkan mode gelap">
+              <span id="theme-toggle-icon-wrap" style="display:inline-flex;align-items:center;">
+                <i data-lucide="moon" aria-hidden="true"></i>
+              </span>
+              <span id="theme-toggle-label">Gelap</span>
+            </button>
+
+            <div id="header-user-chip" class="user-session-chip" hidden>
+              <span id="header-user-avatar" class="user-avatar-circle" aria-hidden="true">U</span>
+              <span id="header-user-name" class="header-chip-name">-</span>
+              <span id="header-user-role" class="user-role-tag">-</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+  <main id="main-content" class="main-shell" tabindex="-1">
+    <!-- =================================================================
+         HALAMAN LOGIN
+         ================================================================= -->
+    <section id="view-login" class="view-panel login-shell" aria-labelledby="login-heading">
+      <div class="surface-card login-card">
+        <div class="card-spotlight-layer" aria-hidden="true"></div>
+
+        <div class="login-header">
+          <img
+            src="./assets/logo-mdta-asy-syifa.png"
+            alt="Lambang MDTA ASY SYIFA AL MUSRI'"
+            width="375"
+            height="375"
+            class="login-emblem"
+          />
+          <div>
+            <span class="eyebrow-label">MDTA ASY SYIFA AL MUSRI' · Bojongsoang, Kab. Bandung</span>
+            <h1 id="login-heading" class="heading-xl" style="font-size:1.32rem;">Masuk Portal MDTA</h1>
+            <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">
+              Gunakan akun Kepala Madrasah / Admin atau Guru untuk mengakses presensi santri, pelaporan harian, dan penilaian raport.
+            </p>
+          </div>
+        </div>
+
+        <div id="api-status-banner" class="inline-alert inline-alert-info" role="status" style="margin-bottom:16px;flex-direction:column;gap:8px;" hidden>
+          <div style="display:flex;align-items:flex-start;gap:10px;width:100%;">
+            <span id="api-status-icon" style="display:inline-flex;flex-shrink:0;margin-top:2px;"></span>
+            <span id="api-status-text" style="font-size:0.8125rem;line-height:1.45;"></span>
+          </div>
+          <button id="btn-recheck-api" type="button" class="btn btn-secondary btn-sm" style="align-self:flex-start;" hidden>
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+            <span>Cek Ulang Koneksi Sistem</span>
+          </button>
+        </div>
+
+        <div id="login-error-box" class="inline-alert inline-alert-error" role="alert" style="margin-bottom:16px;" hidden>
+          <i data-lucide="alert-circle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+          <span id="login-error-msg"></span>
+        </div>
+
+        <form id="form-login" class="login-form" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="login-username">Username</label>
+            <input
+              id="login-username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              class="input-control"
+              placeholder="Masukkan username akun"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="login-password">Kata Sandi</label>
+            <div class="input-with-action">
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                class="input-control"
+                placeholder="Masukkan kata sandi"
+                required
+              />
+              <button
+                id="btn-toggle-password"
+                type="button"
+                class="input-action-btn"
+                aria-pressed="false"
+                aria-label="Tampilkan kata sandi"
+              >
+                <i data-lucide="eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-login-submit" type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">
+            <i data-lucide="log-in" aria-hidden="true"></i>
+            <span>Masuk ke Sistem</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PORTAL KEPALA MADRASAH / ADMIN (5 TAB UTAMA + 2 KALKULATOR)
+         ================================================================= -->
+    <section id="view-admin" class="view-panel" aria-labelledby="admin-portal-heading" hidden>
+      <div class="page-header page-header-row no-print">
+        <div class="page-header-title-wrap">
+          <div class="admin-eyebrow-row">
+            <span class="eyebrow-label">Kepala Madrasah &amp; Tata Usaha</span>
+            <span id="admin-live-sync-badge" class="live-sync-badge is-active" role="status" aria-live="polite" title="Pembaruan otomatis setiap 5 detik">
+              <span class="live-sync-dot" aria-hidden="true"></span>
+              <span id="admin-live-sync-label">Live Sync Aktif</span>
+            </span>
+          </div>
+          <h1 id="admin-portal-heading" class="heading-xl">Portal Kepala Madrasah MDTA</h1>
+        </div>
+      </div>
+
+      <!-- TAB 1: BERANDA KEPALA MADRASAH -->
+      <div id="admin-panel-dashboard" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="admin-tab-dashboard">
+        <!-- Status Pill Bar -->
+        <div id="admin-status-pill-bar" class="status-pill-bar no-print">
+          <div class="status-pill-left">
+            <span class="status-pill-dot" aria-hidden="true"></span>
+            <span id="admin-status-pill-text">Live Sync Aktif · Semester Ganjil 2026/2027</span>
+          </div>
+          <span id="admin-status-pill-metric" class="status-pill-right mono-num">0 Santri</span>
+        </div>
+
+        <!-- Grid 2-Kolom Semua Fitur Admin -->
+        <section class="home-features-section no-print" aria-label="Semua Fitur Admin">
+          <div class="home-features-heading">
+            <h2>Semua Fitur</h2>
+            <span class="text-muted" style="font-size:0.75rem;">Ketuk kartu untuk akses cepat</span>
+          </div>
+          <div id="admin-home-feature-grid" class="home-feature-grid">
+            <button type="button" class="home-feature-card" data-feature-action="absensi">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-emerald"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Laporan Absensi</h3>
+              <p class="home-feature-desc">Pantau presensi harian santri per kelas dan program.</p>
+              <span id="admin-card-metric-absensi" class="home-feature-metric mono-num">0 tercatat</span>
+            </button>
+            <button type="button" class="home-feature-card" data-feature-action="nilai">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-sky"><i data-lucide="award" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Laporan Nilai</h3>
+              <p class="home-feature-desc">Cek kiriman nilai UAS dan raport dari para guru.</p>
+              <span id="admin-card-metric-nilai" class="home-feature-metric mono-num">0 paket</span>
+            </button>
+            <button type="button" class="home-feature-card" data-feature-action="guru">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-amber"><i data-lucide="user-check" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Monitoring Guru</h3>
+              <p class="home-feature-desc">Kehadiran mengajar hari ini, materi, dan pengingat WA.</p>
+              <span id="admin-card-metric-guru" class="home-feature-metric mono-num">0 hadir</span>
+            </button>
+            <button type="button" class="home-feature-card" data-feature-action="santri">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-lavender"><i data-lucide="users" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Data Santri &amp; QR</h3>
+              <p class="home-feature-desc">Kelola profil santri, impor Excel, dan cetak kartu QR.</p>
+              <span id="admin-card-metric-santri" class="home-feature-metric mono-num">0 santri</span>
+            </button>
+            <button type="button" class="home-feature-card" data-feature-action="rekap">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-emerald"><i data-lucide="bar-chart-3" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Rekap Bulanan</h3>
+              <p class="home-feature-desc">Rekap kehadiran santri, jurnal guru, dan leger nilai.</p>
+              <span class="home-feature-metric">3 Tab Rekap</span>
+            </button>
+            <button type="button" class="home-feature-card" data-feature-action="kelas">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-sky"><i data-lucide="book-open" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Kelas &amp; Jadwal</h3>
+              <p class="home-feature-desc">Atur kelas resmi, jadwal mengajar, dan wali kelas.</p>
+              <span id="admin-card-metric-kelas" class="home-feature-metric mono-num">0 kelas</span>
+            </button>
+            <button type="button" class="home-feature-card" data-feature-action="users">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-rose"><i data-lucide="shield" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Akun Guru</h3>
+              <p class="home-feature-desc">Pemetaan kelas ampu, reset sandi, dan status akun.</p>
+              <span id="admin-card-metric-users" class="home-feature-metric mono-num">0 akun</span>
+            </button>
+            <button type="button" class="home-feature-card" data-feature-action="arsip">
+              <div class="home-feature-top">
+                <span class="home-feature-icon icon-pastel-slate"><i data-lucide="folder-cog" aria-hidden="true"></i></span>
+                <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h3 class="home-feature-title">Arsip &amp; Pengaturan</h3>
+              <p class="home-feature-desc">Arsip Drive, kop surat lembaga, dan backup JSON.</p>
+              <span class="home-feature-metric">Administrasi</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Bar Kontrol Kelas & Mode Laporan -->
+        <section class="surface-card stack-gap kepsek-control-card no-print">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div class="section-toolbar toolbar-with-refresh" style="margin-bottom:0;">
+            <div class="toolbar-heading-wrap">
+              <h2 class="heading-lg">Beranda Laporan</h2>
+              <p id="dashboard-last-updated" class="text-muted kepsek-subtitle"></p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-refresh-dashboard" type="button" class="btn btn-secondary btn-icon-sm btn-refresh-compact" aria-label="Perbarui laporan" title="Perbarui laporan">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group kepsek-kelas-filter-group">
+            <label class="field-label" for="kepsek-filter-kelas">Kelas</label>
+            <select id="kepsek-filter-kelas" class="select-control">
+              <option value="">Semua Kelas</option>
+            </select>
+          </div>
+
+          <div id="kepsek-program-pills" class="filter-chip-row" role="group" aria-label="Filter kategori program">
+            <button type="button" class="filter-chip is-active" data-program-filter="" aria-pressed="true">Semua Program</button>
+            <button type="button" class="filter-chip" data-program-filter="Diniyyah" aria-pressed="false">Diniyyah (Resmi)</button>
+            <button type="button" class="filter-chip" data-program-filter="Tahfidz" aria-pressed="false">Tahfidz</button>
+            <button type="button" class="filter-chip" data-program-filter="Tarikh" aria-pressed="false">Tarikh</button>
+            <button type="button" class="filter-chip" data-program-filter="Wustho" aria-pressed="false">Wustho</button>
+          </div>
+
+          <div id="kepsek-report-tabs" class="report-mode-tabs" role="group" aria-label="Jenis laporan harian">
+            <button id="btn-kepsek-mode-absensi" type="button" class="report-mode-btn" data-kepsek-mode="absensi" aria-pressed="true">
+              <i data-lucide="calendar-check-2" aria-hidden="true"></i>
+              <span>Absensi</span>
+              <span id="kepsek-absensi-count" class="mode-count-pill mono-num">0</span>
+            </button>
+            <button id="btn-kepsek-mode-nilai" type="button" class="report-mode-btn" data-kepsek-mode="nilai" aria-pressed="false">
+              <i data-lucide="award" aria-hidden="true"></i>
+              <span>Nilai</span>
+              <span id="kepsek-nilai-count" class="mode-count-pill mono-num">0</span>
+            </button>
+            <button id="btn-kepsek-mode-guru" type="button" class="report-mode-btn" data-kepsek-mode="guru" aria-pressed="false">
+              <i data-lucide="user-check" aria-hidden="true"></i>
+              <span>Guru</span>
+              <span id="kepsek-guru-count" class="mode-count-pill mono-num">0</span>
+            </button>
+          </div>
+
+          <div id="kepsek-kelas-subtabs" class="kelas-subtabs-bar" role="group" aria-label="Filter cepat kelas" hidden></div>
+        </section>
+
+        <div id="kepsek-backend-notice" class="inline-alert inline-alert-warn no-print" role="status" hidden>
+          <i data-lucide="info" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+          <span id="kepsek-backend-notice-msg"></span>
+        </div>
+
+        <!-- A. PANEL TERPISAH: LAPORAN ABSENSI HARIAN -->
+        <div id="kepsek-absensi-panel" class="stack-gap no-print">
+          <section id="kepsek-overview-section" class="surface-card stack-gap" hidden>
+            <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div class="section-toolbar" style="margin-bottom:0;">
+              <h3 class="heading-md">Ringkasan Kehadiran</h3>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom:0;" aria-label="Ringkasan absensi harian">
+              <article class="sub-surface stat-card">
+                <div class="stat-card-top">
+                  <span class="stat-label">Hadir</span>
+                  <span class="stat-icon-pill status-hadir">
+                    <i data-lucide="check-circle-2" aria-hidden="true" style="width:18px;height:18px;"></i>
+                  </span>
+                </div>
+                <div id="stat-hadir" class="stat-value">-</div>
+                <div id="stat-hadir-foot" class="stat-foot"></div>
+              </article>
+
+              <article class="sub-surface stat-card">
+                <div class="stat-card-top">
+                  <span class="stat-label">Sakit</span>
+                  <span class="stat-icon-pill status-sakit">
+                    <i data-lucide="thermometer" aria-hidden="true" style="width:18px;height:18px;"></i>
+                  </span>
+                </div>
+                <div id="stat-sakit" class="stat-value">-</div>
+                <div id="stat-sakit-foot" class="stat-foot"></div>
+              </article>
+
+              <article class="sub-surface stat-card">
+                <div class="stat-card-top">
+                  <span class="stat-label">Izin</span>
+                  <span class="stat-icon-pill status-izin">
+                    <i data-lucide="file-check-2" aria-hidden="true" style="width:18px;height:18px;"></i>
+                  </span>
+                </div>
+                <div id="stat-izin" class="stat-value">-</div>
+                <div id="stat-izin-foot" class="stat-foot"></div>
+              </article>
+
+              <article class="sub-surface stat-card">
+                <div class="stat-card-top">
+                  <span class="stat-label">Alpa</span>
+                  <span class="stat-icon-pill status-alpa">
+                    <i data-lucide="x-circle" aria-hidden="true" style="width:18px;height:18px;"></i>
+                  </span>
+                </div>
+                <div id="stat-alpa" class="stat-value">-</div>
+                <div id="stat-alpa-foot" class="stat-foot"></div>
+              </article>
+            </div>
+          </section>
+
+          <section id="kepsek-absensi-section" class="surface-card stack-gap">
+            <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div class="section-toolbar" style="margin-bottom:0;">
+              <h3 class="heading-md">Laporan Absensi Per Kelas</h3>
+              <button id="btn-admin-clear-presensi-harian" type="button" class="btn btn-danger btn-sm" hidden>
+                <i data-lucide="trash-2" aria-hidden="true"></i>
+                <span>Bersihkan Log Harian</span>
+              </button>
+            </div>
+            <div class="action-panel-dark no-print">
+              <span class="action-panel-label">Ekspor &amp; Arsip Laporan</span>
+              <button id="btn-admin-presensi-pdf" type="button" class="btn action-panel-primary">
+                <i data-lucide="file-text" aria-hidden="true"></i>
+                <span>Unduh PDF Resmi</span>
+              </button>
+              <div class="toolbar-actions">
+                <button id="btn-admin-presensi-xlsx" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                  <span>Excel</span>
+                </button>
+                <button id="btn-admin-presensi-print" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="printer" aria-hidden="true"></i>
+                  <span>Cetak</span>
+                </button>
+                <button id="btn-admin-presensi-drive" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="upload-cloud" aria-hidden="true"></i>
+                  <span>Drive</span>
+                </button>
+                <button id="btn-admin-presensi-wa" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="message-circle" aria-hidden="true"></i>
+                  <span>WA</span>
+                </button>
+              </div>
+            </div>
+            <div id="kepsek-absensi-container" class="stack-gap"></div>
+          </section>
+
+          <section id="kepsek-riwayat-section" class="surface-card stack-gap" hidden>
+            <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div class="section-toolbar" style="margin-bottom:0;">
+              <h3 class="heading-md">Riwayat Absensi</h3>
+              <div id="admin-riwayat-status-filters" class="filter-chip-row" role="group" aria-label="Filter status absensi">
+                <button type="button" class="filter-chip" data-status-filter="Semua" aria-pressed="true">Semua</button>
+                <button type="button" class="filter-chip" data-status-filter="Hadir" aria-pressed="false">Hadir</button>
+                <button type="button" class="filter-chip" data-status-filter="Sakit" aria-pressed="false">Sakit</button>
+                <button type="button" class="filter-chip" data-status-filter="Izin" aria-pressed="false">Izin</button>
+                <button type="button" class="filter-chip" data-status-filter="Alpa" aria-pressed="false">Alpa</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label sr-only" for="admin-riwayat-search">Cari riwayat absensi</label>
+              <input id="admin-riwayat-search" type="search" class="input-control" placeholder="Cari nama santri, kelas, atau guru..." />
+            </div>
+
+            <div class="table-scroll mobile-cards-wrap">
+              <table class="data-table mobile-cards-table mobile-cards-generic">
+                <thead>
+                  <tr>
+                    <th>Nama Santri</th>
+                    <th>Kelas</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-riwayat-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- B. PANEL TERPISAH: LAPORAN NILAI HARIAN -->
+        <div id="kepsek-nilai-panel" class="stack-gap no-print" hidden>
+          <section id="kepsek-nilai-section" class="surface-card stack-gap">
+            <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div class="section-toolbar" style="margin-bottom:0;">
+              <h3 class="heading-md">Laporan Nilai Per Kelas</h3>
+            </div>
+            <div class="action-panel-dark no-print">
+              <span class="action-panel-label">Ekspor &amp; Arsip Laporan</span>
+              <button id="btn-admin-nilai-pdf" type="button" class="btn action-panel-primary">
+                <i data-lucide="file-text" aria-hidden="true"></i>
+                <span>Unduh PDF Resmi</span>
+              </button>
+              <div class="toolbar-actions">
+                <button id="btn-admin-nilai-xlsx" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                  <span>Excel</span>
+                </button>
+                <button id="btn-admin-nilai-print" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="printer" aria-hidden="true"></i>
+                  <span>Cetak</span>
+                </button>
+                <button id="btn-admin-nilai-drive" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="upload-cloud" aria-hidden="true"></i>
+                  <span>Drive</span>
+                </button>
+                <button id="btn-admin-nilai-wa" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="message-circle" aria-hidden="true"></i>
+                  <span>WA</span>
+                </button>
+              </div>
+            </div>
+            <div id="kepsek-nilai-container" class="stack-gap"></div>
+          </section>
+        </div>
+
+        <!-- C. PANEL TERPISAH: MONITORING GURU & MATERI HARIAN -->
+        <div id="kepsek-guru-panel" class="stack-gap no-print" hidden>
+          <section class="surface-card stack-gap">
+            <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div class="section-toolbar" style="margin-bottom:0;">
+              <div>
+                <h3 class="heading-md">Monitoring Kehadiran &amp; Materi Guru</h3>
+                <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Pantau jam masuk, materi yang diajarkan hari ini sesuai jadwal mengajar, dan berikan catatan evaluasi Kepala Madrasah.</p>
+              </div>
+              <button id="btn-toggle-offschedule-guru" type="button" class="btn btn-secondary btn-sm" aria-pressed="false" hidden>
+                <i data-lucide="eye-off" aria-hidden="true"></i>
+                <span>Sembunyikan Tanpa Jadwal</span>
+              </button>
+            </div>
+            <div class="action-panel-dark no-print">
+              <span class="action-panel-label">Ekspor &amp; Arsip Laporan</span>
+              <button id="btn-admin-guru-pdf" type="button" class="btn action-panel-primary">
+                <i data-lucide="file-text" aria-hidden="true"></i>
+                <span>Unduh PDF Resmi</span>
+              </button>
+              <div class="toolbar-actions">
+                <button id="btn-admin-guru-xlsx" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                  <span>Excel</span>
+                </button>
+                <button id="btn-admin-guru-print" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="printer" aria-hidden="true"></i>
+                  <span>Cetak</span>
+                </button>
+                <button id="btn-admin-guru-drive" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="upload-cloud" aria-hidden="true"></i>
+                  <span>Drive</span>
+                </button>
+                <button id="btn-admin-guru-wa" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="message-circle" aria-hidden="true"></i>
+                  <span>WA</span>
+                </button>
+              </div>
+            </div>
+            <div id="kepsek-guru-container" class="guru-monitoring-grid"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 2: DATABASE SANTRI -->
+      <div id="admin-panel-santri" class="tab-panel" role="tabpanel" aria-labelledby="admin-tab-santri" hidden>
+        <div class="subpage-back-row no-print">
+          <button type="button" class="btn-back-beranda" data-back-to-dashboard="true">&larr; Beranda</button>
+        </div>
+        <section class="surface-card stack-gap">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div class="section-toolbar toolbar-with-refresh" style="margin-bottom:0;">
+            <div class="toolbar-heading-wrap">
+              <h2 class="heading-lg">Database Santri MDTA</h2>
+              <p id="santri-count-label" class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Memuat data santri...</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-refresh-santri" type="button" class="btn btn-secondary btn-icon-sm btn-refresh-compact" aria-label="Muat ulang database santri" title="Muat ulang database santri">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              </button>
+              <button id="btn-export-santri-csv" type="button" class="btn btn-secondary btn-sm" aria-label="Ekspor CSV Data Santri" title="Ekspor CSV Data Santri">
+                <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                <span>Ekspor CSV</span>
+              </button>
+              <button id="btn-open-import-santri-csv" type="button" class="btn btn-secondary btn-sm" aria-label="Impor Massal CSV Santri" title="Impor Massal CSV Santri">
+                <i data-lucide="upload" aria-hidden="true"></i>
+                <span>Impor CSV</span>
+              </button>
+              <button id="btn-print-all-santri-qr" type="button" class="btn btn-secondary btn-sm" aria-label="Cetak Semua Kartu QR Santri" title="Cetak Semua Kartu QR Santri">
+                <i data-lucide="qr-code" aria-hidden="true"></i>
+                <span>Cetak Semua QR</span>
+              </button>
+              <button id="btn-add-santri" type="button" class="btn btn-accent">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                <span>Tambah Santri</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="santri-search-input">Pencarian Real-Time</label>
+              <input id="santri-search-input" type="search" class="input-control" placeholder="Ketik nama santri, JK, alamat, nama ayah, NIS, NIK, kelas, atau QR token..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="santri-kelas-filter">Filter Kelas</label>
+              <select id="santri-kelas-filter" class="select-control">
+                <option value="">Semua Kelas</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="santri-bulk-bar" class="santri-bulk-bar" hidden>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <i data-lucide="check-square" aria-hidden="true" style="width:18px;height:18px;"></i>
+              <strong id="santri-bulk-count">0 santri dipilih</strong>
+            </div>
+            <div class="toolbar-actions" style="flex:1 1 auto;justify-content:flex-end;">
+              <select id="santri-bulk-target-kelas" class="select-control" aria-label="Pilih kelas tujuan pemindahan" style="max-width:220px;"></select>
+              <button id="btn-bulk-move-kelas" type="button" class="btn btn-primary btn-sm">
+                <i data-lucide="arrow-right-left" aria-hidden="true"></i>
+                <span>Pindahkan Kelas</span>
+              </button>
+              <button id="btn-bulk-status-santri" type="button" class="btn btn-secondary btn-sm">
+                <i data-lucide="user-check" aria-hidden="true"></i>
+                <span>Luluskan / Nonaktifkan</span>
+              </button>
+              <button id="btn-bulk-clear-select" type="button" class="btn btn-secondary btn-sm">Batal</button>
+            </div>
+          </div>
+
+          <div class="table-scroll mobile-cards-wrap">
+            <table class="data-table mobile-cards-table mobile-cards-santri">
+              <thead>
+                <tr>
+                  <th style="width:42px;"><input id="santri-select-all" type="checkbox" aria-label="Pilih semua santri" /></th>
+                  <th>Nama Lengkap</th>
+                  <th style="width:72px;">JK</th>
+                  <th>Alamat</th>
+                  <th>Kelas</th>
+                  <th style="width:116px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-santri-tbody"></tbody>
+            </table>
+          </div>
+          <div id="santri-pagination" class="table-pagination" hidden></div>
+        </section>
+      </div>
+
+      <!-- TAB 3: REKAP LAPORAN -->
+      <div id="admin-panel-rekap" class="tab-panel" role="tabpanel" aria-labelledby="admin-tab-rekap" hidden>
+        <div class="subpage-back-row no-print">
+          <button type="button" class="btn-back-beranda" data-back-to-dashboard="true">&larr; Beranda</button>
+        </div>
+        <section class="surface-card stack-gap">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+
+          <div class="section-toolbar no-print" style="margin-bottom:0;">
+            <div>
+              <h2 class="heading-lg">Rekap Laporan Presensi Bulanan</h2>
+              <p id="rekap-period-label" class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Menampilkan rekap bulanan otomatis sesuai filter yang dipilih.</p>
+            </div>
+            <div id="rekap-toolbar-actions" class="toolbar-actions" hidden>
+              <div class="rekap-export-dropdown">
+                <button id="btn-rekap-export-menu" type="button" class="btn btn-primary btn-sm" aria-haspopup="menu" aria-expanded="false" aria-controls="rekap-export-menu">
+                  <i data-lucide="download" aria-hidden="true"></i>
+                  <span>Ekspor &amp; Cetak</span>
+                  <i data-lucide="chevron-down" class="export-chevron" aria-hidden="true"></i>
+                </button>
+                <div id="rekap-export-menu" class="export-dropdown-menu" role="menu" aria-labelledby="btn-rekap-export-menu" hidden>
+                  <button id="btn-export-rekap-xlsx" type="button" class="export-menu-item" role="menuitem">
+                    <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                    <span>Unduh Excel (.xlsx)</span>
+                  </button>
+                  <button id="btn-export-rekap-csv" type="button" class="export-menu-item" role="menuitem">
+                    <i data-lucide="file-down" aria-hidden="true"></i>
+                    <span>Ekspor CSV</span>
+                  </button>
+                  <button id="btn-export-rekap-pdf-direct" type="button" class="export-menu-item" role="menuitem">
+                    <i data-lucide="file-text" aria-hidden="true"></i>
+                    <span>Unduh PDF Formal</span>
+                  </button>
+                  <button id="btn-print-rekap-pdf" type="button" class="export-menu-item" role="menuitem">
+                    <i data-lucide="printer" aria-hidden="true"></i>
+                    <span>Cetak Langsung</span>
+                  </button>
+                  <button id="btn-open-upload-pdf" type="button" class="export-menu-item" role="menuitem">
+                    <i data-lucide="upload-cloud" aria-hidden="true"></i>
+                    <span>Backup ke Drive</span>
+                  </button>
+                  <button id="btn-share-rekap-wa" type="button" class="export-menu-item" role="menuitem">
+                    <i data-lucide="message-circle" aria-hidden="true"></i>
+                    <span>Bagikan Ringkasan WA</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="rekap-mode-tabs" class="report-mode-tabs no-print" role="group" aria-label="Jenis rekap bulanan">
+            <button id="btn-rekap-mode-santri" type="button" class="report-mode-btn" data-rekap-mode="santri" aria-pressed="true">
+              <i data-lucide="users" aria-hidden="true"></i>
+              <span>Kehadiran Santri</span>
+            </button>
+            <button id="btn-rekap-mode-guru" type="button" class="report-mode-btn" data-rekap-mode="guru" aria-pressed="false">
+              <i data-lucide="book-check" aria-hidden="true"></i>
+              <span>Kehadiran Guru</span>
+            </button>
+            <button id="btn-rekap-mode-nilai" type="button" class="report-mode-btn" data-rekap-mode="nilai" aria-pressed="false">
+              <i data-lucide="award" aria-hidden="true"></i>
+              <span>Nilai &amp; Raport</span>
+            </button>
+          </div>
+
+          <div id="rekap-program-pills" class="filter-chip-row no-print" role="group" aria-label="Filter kategori program rekap">
+            <button type="button" class="filter-chip is-active" data-rekap-program="" aria-pressed="true">Semua Program</button>
+            <button type="button" class="filter-chip" data-rekap-program="Diniyyah" aria-pressed="false">Diniyyah (Resmi)</button>
+            <button type="button" class="filter-chip" data-rekap-program="Tahfidz" aria-pressed="false">Tahfidz</button>
+            <button type="button" class="filter-chip" data-rekap-program="Tarikh" aria-pressed="false">Tarikh</button>
+            <button type="button" class="filter-chip" data-rekap-program="Wustho" aria-pressed="false">Wustho</button>
+          </div>
+
+          <div class="sub-surface stack-gap no-print" style="gap:12px;">
+            <div class="form-grid">
+              <div id="rekap-bulan-wrap" class="field-group">
+                <label class="field-label" for="rekap-bulan">Bulan</label>
+                <select id="rekap-bulan" class="select-control">
+                  <option value="1">Januari</option>
+                  <option value="2">Februari</option>
+                  <option value="3">Maret</option>
+                  <option value="4">April</option>
+                  <option value="5">Mei</option>
+                  <option value="6">Juni</option>
+                  <option value="7">Juli</option>
+                  <option value="8">Agustus</option>
+                  <option value="9">September</option>
+                  <option value="10">Oktober</option>
+                  <option value="11">November</option>
+                  <option value="12">Desember</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="rekap-tahun">Tahun</label>
+                <input id="rekap-tahun" type="number" min="2020" max="2099" class="input-control mono-num" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="rekap-kelas-filter">Kelas</label>
+                <select id="rekap-kelas-filter" class="select-control">
+                  <option value="">Semua Kelas</option>
+                </select>
+              </div>
+              <div id="rekap-nilai-jenis-wrap" class="field-group" hidden>
+                <label class="field-label" for="rekap-nilai-jenis-filter">Jenis Nilai</label>
+                <select id="rekap-nilai-jenis-filter" class="select-control">
+                  <option value="">Semua (UAS &amp; Raport)</option>
+                  <option value="uas">Skor UAS</option>
+                  <option value="raport">Raport Akhir</option>
+                </select>
+              </div>
+              <div id="rekap-nilai-semester-wrap" class="field-group" hidden>
+                <label class="field-label" for="rekap-nilai-semester-filter">Semester</label>
+                <select id="rekap-nilai-semester-filter" class="select-control">
+                  <option value="">Semua Semester</option>
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+              </div>
+              <div id="rekap-nilai-mapel-wrap" class="field-group" hidden>
+                <label class="field-label" for="rekap-nilai-mapel">Mata Pelajaran</label>
+                <select id="rekap-nilai-mapel" class="select-control">
+                  <option value="">Semua Mapel</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label id="rekap-search-label" class="field-label" for="rekap-search-input">Cari Santri</label>
+                <input id="rekap-search-input" type="search" class="input-control" placeholder="Ketik nama atau ID santri..." />
+              </div>
+            </div>
+            <div id="rekap-reset-wrap" class="toolbar-actions" style="justify-content:flex-end;" hidden>
+              <button id="btn-reset-rekap" type="button" class="btn-text-reset" hidden>
+                <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                <span>Reset Filter</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-rekap-grouped-container" class="stack-gap no-print"></div>
+          <div id="admin-rekap-guru-container" class="stack-gap no-print" hidden></div>
+          <div id="admin-rekap-nilai-container" class="stack-gap no-print" hidden></div>
+
+          <div id="rekap-print-pages" class="print-only-block"></div>
+        </section>
+      </div>
+
+      <!-- TAB 4: KELOLA KELAS & PEMETAAN GURU -->
+      <div id="admin-panel-kelas" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="admin-tab-kelas" hidden>
+        <div class="subpage-back-row no-print">
+          <button type="button" class="btn-back-beranda" data-back-to-dashboard="true">&larr; Beranda</button>
+        </div>
+        <section id="admin-kelas-management-section" class="surface-card stack-gap no-print">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div class="section-toolbar toolbar-with-refresh" style="margin-bottom:0;">
+            <div class="toolbar-heading-wrap">
+              <h2 class="heading-lg">Kelola Kelas &amp; Pemetaan Guru</h2>
+              <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Atur daftar kelas resmi dan guru pengampu setiap kelas secara terpusat tanpa membuka Google Sheets.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-refresh-kelas" type="button" class="btn btn-secondary btn-icon-sm btn-refresh-compact" aria-label="Muat ulang daftar kelas" title="Muat ulang daftar kelas">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              </button>
+              <button id="btn-add-kelas" type="button" class="btn btn-primary btn-sm">
+                <i data-lucide="folder-plus" aria-hidden="true"></i>
+                <span>Tambah Kelas</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-mini-grid" aria-label="Ringkasan kelas dan guru">
+            <div class="sub-surface summary-mini-card">
+              <span class="stat-label">Total Kelas Aktif</span>
+              <strong id="kelas-stat-total" class="mono-num stat-mini-val">0</strong>
+            </div>
+            <div class="sub-surface summary-mini-card">
+              <span class="stat-label">Sudah Ada Guru</span>
+              <strong id="kelas-stat-mapped" class="mono-num stat-mini-val" style="color:var(--status-hadir-fg);">0</strong>
+            </div>
+            <div class="sub-surface summary-mini-card">
+              <span class="stat-label">Belum Ada Guru</span>
+              <strong id="kelas-stat-unmapped" class="mono-num stat-mini-val" style="color:var(--status-sakit-fg);">0</strong>
+            </div>
+          </div>
+
+          <div id="admin-kelas-grid" class="kelas-manage-grid"></div>
+        </section>
+      </div>
+
+      <!-- TAB 5: KELOLA AKUN GURU & ADMIN -->
+      <div id="admin-panel-akun" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="admin-tab-akun" hidden>
+        <section id="admin-akun-management-section" class="surface-card stack-gap no-print">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div class="section-toolbar toolbar-with-refresh" style="margin-bottom:0;">
+            <div class="toolbar-heading-wrap">
+              <h2 class="heading-lg">Kelola Akun Guru &amp; Admin</h2>
+              <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Kelola akun masuk, kata sandi, dan pembagian kelas ampu untuk Kepala Madrasah maupun Guru.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-refresh-users" type="button" class="btn btn-secondary btn-icon-sm btn-refresh-compact" aria-label="Muat ulang daftar akun" title="Muat ulang daftar akun">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              </button>
+              <button id="btn-add-user" type="button" class="btn btn-primary btn-sm">
+                <i data-lucide="user-plus" aria-hidden="true"></i>
+                <span>Tambah Pengguna</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-mini-grid" aria-label="Ringkasan akun portal">
+            <div class="sub-surface summary-mini-card">
+              <span class="stat-label">Total Akun</span>
+              <strong id="users-stat-total" class="mono-num stat-mini-val">0</strong>
+            </div>
+            <div class="sub-surface summary-mini-card">
+              <span class="stat-label">Akun Guru</span>
+              <strong id="users-stat-guru" class="mono-num stat-mini-val" style="color:var(--status-izin-fg);">0</strong>
+            </div>
+            <div class="sub-surface summary-mini-card">
+              <span class="stat-label">Guru Belum Dipetakan</span>
+              <strong id="users-stat-unmapped" class="mono-num stat-mini-val" style="color:var(--status-sakit-fg);">0</strong>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="users-search-input">Cari Akun Guru / Admin</label>
+              <input id="users-search-input" type="search" class="input-control" placeholder="Ketik nama, username, atau kelas ampu..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="users-role-filter">Filter Peran</label>
+              <select id="users-role-filter" class="select-control">
+                <option value="Semua">Semua Peran</option>
+                <option value="guru">Guru Saja</option>
+                <option value="admin">Kepala Madrasah / Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll mobile-cards-wrap">
+            <table class="data-table mobile-cards-table mobile-cards-users">
+              <thead>
+                <tr>
+                  <th>Nama &amp; Username</th>
+                  <th>Peran</th>
+                  <th>Kelas Ampu</th>
+                  <th>Status</th>
+                  <th style="width:96px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- MODUL KALKULATOR UAS (AKSES CEPAT DRAWER, BUKAN DI TAB BAWAH) -->
+      <div id="admin-panel-uas" class="tab-panel stack-gap" role="region" aria-label="Kalkulator UAS" hidden>
+        <div class="calc-view-backbar no-print">
+          <button type="button" class="btn btn-secondary btn-sm" data-back-to-dashboard="true">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span>Kembali ke Beranda Laporan</span>
+          </button>
+        </div>
+        <div id="admin-uas-mount"></div>
+      </div>
+
+      <!-- MODUL KALKULATOR RAPORT (AKSES CEPAT DRAWER, BUKAN DI TAB BAWAH) -->
+      <div id="admin-panel-raport" class="tab-panel stack-gap" role="region" aria-label="Kalkulator Raport" hidden>
+        <div class="calc-view-backbar no-print">
+          <button type="button" class="btn btn-secondary btn-sm" data-back-to-dashboard="true">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span>Kembali ke Beranda Laporan</span>
+          </button>
+        </div>
+        <div id="admin-raport-mount"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PORTAL GURU (BANNER GURU PIKET + 3 TAB)
+         ================================================================= -->
+    <section id="view-guru" class="view-panel" aria-labelledby="guru-portal-heading" hidden>
+      <div id="guru-beranda-section" class="stack-gap">
+        <!-- Status Pill Bar Guru -->
+      <div id="guru-status-pill-bar" class="status-pill-bar no-print">
+        <div class="status-pill-left">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="guru-status-pill-text">Pengampu: -</span>
+        </div>
+        <span id="guru-status-pill-metric" class="status-pill-right mono-num">0 Santri</span>
+      </div>
+
+      <!-- Header Banner GURU PIKET -->
+      <div class="guru-banner no-print">
+        <div class="guru-banner-identity">
+          <div id="guru-piket-avatar" class="guru-banner-avatar">G</div>
+          <div class="guru-banner-info">
+            <span class="guru-banner-badge">
+              <i data-lucide="shield-check" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>GURU PIKET</span>
+            </span>
+            <h1 id="guru-portal-heading" class="heading-xl" style="font-size:clamp(1.1rem,1.8vw,1.42rem);">
+              <span id="guru-piket-name">Nama Guru</span>
+            </h1>
+            <p id="guru-piket-date" class="text-muted" style="margin:2px 0 0;font-size:0.8rem;">-</p>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              <span id="guru-kelas-ampu-badge" class="status-badge status-izin">
+                <i data-lucide="book-open" aria-hidden="true" style="width:14px;height:14px;"></i>
+                <span id="guru-kelas-ampu-text">Pengampu: -</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="guru-schedule-reminder" class="surface-card schedule-reminder-card no-print" aria-live="polite" hidden>
+        <div class="card-spotlight-layer" aria-hidden="true"></div>
+        <div class="sched-card-top">
+          <div class="sched-badge-row">
+            <span id="guru-sched-status-badge" class="status-badge status-izin">
+              <span id="guru-sched-live-dot" class="sched-live-dot" aria-hidden="true" hidden></span>
+              <i data-lucide="clock" aria-hidden="true" style="width:14px;height:14px;"></i>
+              <span id="guru-sched-status-text">Jadwal Mengajar</span>
+            </span>
+            <span id="guru-sched-override-badge" class="status-badge status-sakit" hidden>Jadwal Disesuaikan</span>
+          </div>
+          <div class="sched-top-tools">
+            <span id="guru-sched-wib-clock" class="sched-wib-clock mono-num">00:00:00 WIB</span>
+            <button id="btn-guru-notif-toggle" type="button" class="btn btn-secondary btn-icon-sm sched-notif-btn" aria-pressed="false" aria-label="Aktifkan pengingat notifikasi browser" title="Pengingat Notifikasi Browser">
+              <i data-lucide="bell-off" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="sched-card-body">
+          <div class="sched-info-col">
+            <div class="sched-title-row">
+              <h2 id="guru-sched-kelas-name" class="heading-lg">-</h2>
+              <span id="guru-sched-program-badge" class="status-badge status-izin">Diniyyah</span>
+            </div>
+            <p id="guru-sched-time-range" class="sched-time-range">-</p>
+            <p id="guru-sched-note" class="sched-note" hidden></p>
+            <p id="guru-sched-next-queue" class="sched-next-queue" hidden></p>
+          </div>
+
+          <div class="sched-right-col">
+            <div id="guru-sched-countdown-wrap" class="sched-countdown-box">
+              <div class="sched-countdown-head">
+                <span id="guru-sched-countdown-label" class="sched-countdown-label">Menuju jam masuk</span>
+                <span id="guru-sched-days-pill" class="sched-days-pill mono-num" hidden>+0 hari</span>
+              </div>
+              <div class="sched-countdown-digits mono-num" aria-label="Hitungan mundur waktu jadwal">
+                <span id="guru-sched-hh" class="sched-seg">00</span>
+                <span class="sched-sep">:</span>
+                <span id="guru-sched-mm" class="sched-seg">00</span>
+                <span class="sched-sep">:</span>
+                <span id="guru-sched-ss" class="sched-seg">00</span>
+              </div>
+            </div>
+
+            <div id="guru-sched-actions" class="sched-quick-actions" hidden>
+              <button id="btn-sched-start-presensi" type="button" class="btn btn-primary btn-sm">
+                <i data-lucide="qr-code" aria-hidden="true"></i>
+                <span>Mulai Presensi</span>
+              </button>
+              <button id="btn-sched-isi-materi" type="button" class="btn btn-secondary btn-sm">
+                <i data-lucide="notebook-pen" aria-hidden="true"></i>
+                <span>Isi Materi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="guru-unmapped-alert" class="inline-alert inline-alert-warn no-print" role="alert" hidden>
+        <i data-lucide="alert-triangle" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+        <span id="guru-unmapped-alert-msg"></span>
+      </div>
+
+      <!-- Grid 2-Kolom Semua Fitur Guru -->
+      <section class="home-features-section no-print" aria-label="Semua Fitur Guru">
+        <div class="home-features-heading">
+          <h2>Semua Fitur</h2>
+          <span class="text-muted" style="font-size:0.75rem;">Akses cepat tugas mengajar</span>
+        </div>
+        <div id="guru-home-feature-grid" class="home-feature-grid is-guru-grid">
+          <button type="button" class="home-feature-card" data-guru-feature="presensi">
+            <div class="home-feature-top">
+              <span class="home-feature-icon icon-pastel-emerald"><i data-lucide="qr-code" aria-hidden="true"></i></span>
+              <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+            </div>
+            <h3 class="home-feature-title">Presensi QR &amp; Manual</h3>
+            <p class="home-feature-desc">Scan kartu QR santri atau catat kehadiran kelas.</p>
+            <span id="guru-card-metric-presensi" class="home-feature-metric mono-num">0 tercatat</span>
+          </button>
+          <button type="button" class="home-feature-card" data-guru-feature="absen-guru">
+            <div class="home-feature-top">
+              <span class="home-feature-icon icon-pastel-sky"><i data-lucide="book-check" aria-hidden="true"></i></span>
+              <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+            </div>
+            <h3 class="home-feature-title">Absen &amp; Materi</h3>
+            <p class="home-feature-desc">Kirim kehadiran guru, materi ajar, dan foto kegiatan.</p>
+            <span id="guru-card-metric-absen" class="home-feature-metric">Belum kirim</span>
+          </button>
+          <button type="button" class="home-feature-card" data-guru-feature="uas">
+            <div class="home-feature-top">
+              <span class="home-feature-icon icon-pastel-amber"><i data-lucide="calculator" aria-hidden="true"></i></span>
+              <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+            </div>
+            <h3 class="home-feature-title">Kalkulator UAS</h3>
+            <p class="home-feature-desc">Hitung skor PG &amp; Essay lalu kirim rekap ke Admin.</p>
+            <span class="home-feature-metric">Skema &amp; Mapel</span>
+          </button>
+          <button type="button" class="home-feature-card" data-guru-feature="raport">
+            <div class="home-feature-top">
+              <span class="home-feature-icon icon-pastel-lavender"><i data-lucide="clipboard-list" aria-hidden="true"></i></span>
+              <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+            </div>
+            <h3 class="home-feature-title">Kalkulator Raport</h3>
+            <p class="home-feature-desc">Bobot fleksibel, peringkat kelas, dan ekspor PDF/Excel.</p>
+            <span class="home-feature-metric">Leger Terpadu</span>
+          </button>
+          <button type="button" class="home-feature-card" data-guru-feature="profil">
+            <div class="home-feature-top">
+              <span class="home-feature-icon icon-pastel-slate"><i data-lucide="user-circle" aria-hidden="true"></i></span>
+              <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
+            </div>
+            <h3 class="home-feature-title">Profil &amp; Pengaturan</h3>
+            <p class="home-feature-desc">Perbarui biodata guru, foto profil, dan kata sandi.</p>
+            <span class="home-feature-metric">Akun Guru</span>
+          </button>
+        </div>
+      </section>
+      </div><!-- /#guru-beranda-section -->
+
+      <!-- TAB 1: PRESENSI (SCAN QR RINGKAS + POPUP ABSENSI MANUAL) -->
+      <div id="guru-panel-presensi" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="guru-tab-presensi">
+        <div id="guru-presensi-mode-bar" class="presensi-mode-bar" role="group" aria-label="Opsi presensi">
+          <button id="btn-guru-mode-qr" type="button" class="report-mode-btn" data-presensi-mode="qr" aria-pressed="true">
+            <i data-lucide="qr-code" aria-hidden="true"></i>
+            <span>Scan QR</span>
+          </button>
+          <button id="btn-guru-mode-manual" type="button" class="report-mode-btn" data-presensi-mode="manual" aria-pressed="false">
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+            <span>Absensi Manual</span>
+          </button>
+        </div>
+
+        <!-- VIEW UTAMA: SCAN QR + DAFTAR PRESENSI HARI INI -->
+        <div id="guru-presensi-qr-view" class="stack-gap">
+          <section class="surface-card stack-gap">
+            <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div>
+              <h2 class="heading-lg">Pemindaian QR-Code</h2>
+              <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Arahkan kartu QR santri ke kamera untuk mencatat kehadiran otomatis.</p>
+            </div>
+
+            <div class="toolbar-actions">
+              <button id="btn-qr-start" type="button" class="btn btn-accent">
+                <i data-lucide="camera" aria-hidden="true"></i>
+                <span>Mulai Kamera</span>
+              </button>
+              <button id="btn-qr-stop" type="button" class="btn btn-danger" hidden>
+                <i data-lucide="camera-off" aria-hidden="true"></i>
+                <span>Hentikan Kamera</span>
+              </button>
+              <select id="qr-kelas-select" class="select-control" aria-label="Pilih kelas untuk scan QR" style="max-width:190px;" hidden></select>
+              <select id="qr-camera-select" class="select-control" aria-label="Pilih perangkat kamera" style="flex:1;min-width:170px;" hidden></select>
+              <button id="btn-qr-sound-toggle" type="button" class="btn btn-secondary btn-icon" aria-pressed="false" aria-label="Suara pemindaian aktif, klik untuk bisukan" title="Suara Aktif (Klik untuk Bisu)" style="margin-left:auto;">
+                <i data-lucide="volume-2" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="qr-viewport-shell">
+              <div id="qr-reader" class="qr-reader-box"></div>
+
+              <div id="qr-camera-idle" style="display:flex;flex-direction:column;align-items:center;gap:8px;max-width:340px;">
+                <i data-lucide="scan-line" aria-hidden="true" style="width:32px;height:32px;color:var(--text-muted);"></i>
+                <strong style="font-size:0.95rem;">Kamera Pemindai Siap</strong>
+                <p class="text-muted" style="margin:0;font-size:0.84rem;">Klik "Mulai Kamera" untuk mengaktifkan pemindaian QR-Code kartu santri.</p>
+              </div>
+
+              <!-- Informasi jika izin kamera ditolak / tidak tersedia -->
+              <div id="qr-camera-fallback" style="width:100%;text-align:left;" hidden>
+                <div class="inline-alert inline-alert-warn" role="alert" style="margin-bottom:0;">
+                  <i data-lucide="video-off" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+                  <div>
+                    <strong style="display:block;margin-bottom:2px;">Kamera Tidak Dapat Digunakan</strong>
+                    <span id="qr-fallback-reason">Kamera tidak tersedia atau izin ditolak. Klik tombol "Absensi Manual" di atas untuk mencatat kehadiran kelas.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="qr-last-scan-result" class="inline-alert inline-alert-info" hidden></div>
+          </section>
+
+          <!-- Daftar Presensi Hari Ini -->
+          <section class="surface-card stack-gap">
+            <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div class="section-toolbar" style="margin-bottom:0;">
+              <div>
+                <h3 class="heading-md">Daftar Presensi Santri Hari Ini</h3>
+                <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Otomatis bersih saat pergantian hari (WIB) sambil menjaga rekap bulanan, dan tersinkron ke Beranda Laporan Admin.</p>
+              </div>
+              <div class="toolbar-actions">
+                <span id="guru-presensi-sync-pill" class="sync-status-pill" hidden></span>
+                <button id="btn-guru-presensi-pdf" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="file-text" aria-hidden="true"></i>
+                  <span>Unduh PDF</span>
+                </button>
+                <button id="btn-guru-presensi-drive" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="upload-cloud" aria-hidden="true"></i>
+                  <span>Backup Drive</span>
+                </button>
+                <button id="btn-guru-presensi-wa" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="message-circle" aria-hidden="true"></i>
+                  <span>Kirim WA</span>
+                </button>
+                <button id="btn-guru-clear-presensi-harian" type="button" class="btn btn-danger btn-sm" hidden>
+                  <i data-lucide="trash-2" aria-hidden="true"></i>
+                  <span>Bersihkan Log Harian</span>
+                </button>
+              </div>
+            </div>
+            <div class="guru-presensi-counts">
+              <div class="sub-surface" style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="stat-label">Hadir</span>
+                <strong id="guru-sum-hadir" class="mono-num" style="font-size:1.12rem;color:var(--status-hadir-fg);">0</strong>
+              </div>
+              <div class="sub-surface" style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="stat-label">Sakit</span>
+                <strong id="guru-sum-sakit" class="mono-num" style="font-size:1.12rem;color:var(--status-sakit-fg);">0</strong>
+              </div>
+              <div class="sub-surface" style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="stat-label">Izin</span>
+                <strong id="guru-sum-izin" class="mono-num" style="font-size:1.12rem;color:var(--status-izin-fg);">0</strong>
+              </div>
+              <div class="sub-surface" style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="stat-label">Alpa</span>
+                <strong id="guru-sum-alpa" class="mono-num" style="font-size:1.12rem;color:var(--status-alpa-fg);">0</strong>
+              </div>
+            </div>
+            <div class="table-scroll mobile-cards-wrap">
+              <table class="data-table mobile-cards-table mobile-cards-generic">
+                <thead>
+                  <tr>
+                    <th>Nama Santri</th>
+                    <th>Kelas</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="guru-session-log-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 2: KALKULATOR UAS -->
+      <div id="guru-panel-uas" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="guru-tab-uas" hidden>
+        <div class="subpage-back-row no-print">
+          <button type="button" class="btn-back-beranda" data-guru-back="true">&larr; Beranda</button>
+        </div>
+        <div id="guru-uas-mount"></div>
+      </div>
+
+      <!-- TAB 3: KALKULATOR RAPORT -->
+      <div id="guru-panel-raport" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="guru-tab-raport" hidden>
+        <div class="subpage-back-row no-print">
+          <button type="button" class="btn-back-beranda" data-guru-back="true">&larr; Beranda</button>
+        </div>
+        <div id="guru-raport-mount"></div>
+      </div>
+
+      <!-- TAB 4: ABSEN & MATERI HARIAN GURU -->
+      <div id="guru-panel-absen-guru" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="guru-tab-absen-guru" hidden>
+        <div class="subpage-back-row no-print">
+          <button type="button" class="btn-back-beranda" data-guru-back="true">&larr; Beranda</button>
+        </div>
+        <section class="surface-card stack-gap">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+            <div class="section-toolbar" style="margin-bottom:0;">
+              <div>
+                <h2 class="heading-lg">Absen &amp; Laporan Materi Harian Guru</h2>
+                <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Catat kehadiran mengajar dan materi yang disampaikan hari ini untuk dipantau Kepala Madrasah.</p>
+              </div>
+              <span id="guru-absen-sync-pill" class="sync-status-pill" hidden></span>
+            </div>
+          <form id="form-guru-absen-materi" class="stack-gap" style="gap:10px;">
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="guru-absen-kelas">Kelas &amp; Program</label>
+                <select id="guru-absen-kelas" class="select-control" required></select>
+                <div id="guru-absen-kelas-static" class="static-kelas-badge" hidden>
+                  <i data-lucide="book-open" aria-hidden="true"></i>
+                  <span id="guru-absen-kelas-static-text">-</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="guru-absen-status">Status Mengajar</label>
+                <select id="guru-absen-status" class="select-control" required>
+                  <option value="Hadir Mengajar">Hadir Mengajar</option>
+                  <option value="Izin">Izin</option>
+                  <option value="Sakit">Sakit</option>
+                  <option value="Tugas Luar">Tugas Luar</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <label class="field-label" for="guru-absen-materi" style="margin-bottom:0;">Laporan Materi yang Diajarkan Hari Ini</label>
+                <button id="btn-guru-lanjut-materi" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="history" aria-hidden="true"></i>
+                  <span>Lanjut Materi Sebelumnya</span>
+                </button>
+              </div>
+              <textarea id="guru-absen-materi" class="textarea-control" rows="3" placeholder="Tuliskan kitab/bab/surat/materi yang diajarkan hari ini..." required></textarea>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="guru-absen-keterangan">Keterangan Tambahan (Opsional)</label>
+                <input id="guru-absen-keterangan" type="text" class="input-control" placeholder="Contoh: Pengganti sementara / kendala kelas" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="guru-absen-foto">Lampirkan Foto Kegiatan (Opsional)</label>
+                <input id="guru-absen-foto" type="file" accept="image/jpeg,image/png,image/webp" class="input-control" />
+                <div id="guru-absen-foto-preview" style="margin-top:8px;" hidden></div>
+              </div>
+            </div>
+            <div class="toolbar-actions absen-form-footer">
+              <button id="btn-save-absensi-guru" type="submit" class="btn btn-primary">
+                <i data-lucide="send" aria-hidden="true"></i>
+                <span>Kirim Absen &amp; Materi</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="surface-card stack-gap">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <h3 class="heading-md">Riwayat Absen &amp; Materi Hari Ini</h3>
+          <div id="guru-absen-history-list" class="stack-gap" style="gap:10px;"></div>
+        </section>
+      </div>
+
+      <!-- TAB 5: PROFIL & FOTO GURU -->
+      <div id="guru-panel-profil" class="tab-panel stack-gap" role="tabpanel" aria-labelledby="guru-tab-profil" hidden>
+        <section class="surface-card stack-gap">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div>
+            <h2 class="heading-lg">Profil &amp; Foto Guru</h2>
+            <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Foto profil tersimpan di Google Drive dan tampil pada header, drawer, tampilan Presensi Santri, serta Laporan &amp; Monitoring Guru Admin.</p>
+          </div>
+          <form id="form-guru-profil" class="stack-gap" style="gap:10px;">
+            <div class="profil-photo-row">
+              <div id="guru-profil-foto-preview" class="profil-avatar-lg" aria-hidden="true">G</div>
+              <div style="min-width:0;flex:1;">
+                <label class="field-label" for="guru-profil-foto-input">Foto Profil (JPG/PNG)</label>
+                <input id="guru-profil-foto-input" type="file" accept="image/jpeg,image/png,image/webp" class="input-control" />
+                <p class="text-muted" style="margin:4px 0 0;font-size:0.76rem;">Gambar otomatis dikompresi sebelum diunggah ke folder Profil_Guru di Drive.</p>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="guru-profil-nama">Nama Lengkap</label>
+                <input id="guru-profil-nama" type="text" class="input-control" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="guru-profil-no-wa">No. WhatsApp</label>
+                <input id="guru-profil-no-wa" type="tel" class="input-control mono-num" placeholder="08..." />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="guru-profil-pendidikan">Pendidikan Terakhir</label>
+                <input id="guru-profil-pendidikan" type="text" class="input-control" placeholder="Contoh: S1 Pendidikan Agama Islam" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="guru-profil-bidang">Bidang Ajar / Kitab</label>
+                <input id="guru-profil-bidang" type="text" class="input-control" placeholder="Contoh: Fiqih, Tajwid, Tahfidz" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="guru-profil-alamat">Alamat</label>
+              <input id="guru-profil-alamat" type="text" class="input-control" placeholder="Alamat tempat tinggal" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="guru-profil-bio">Bio Singkat</label>
+              <textarea id="guru-profil-bio" class="textarea-control" rows="2" placeholder="Catatan singkat pengajar"></textarea>
+            </div>
+            <div class="toolbar-actions" style="justify-content:flex-end;">
+              <button id="btn-save-profil-guru" type="submit" class="btn btn-primary">
+                <i data-lucide="save" aria-hidden="true"></i>
+                <span>Simpan Profil &amp; Foto</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="surface-card stack-gap">
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div>
+            <h3 class="heading-md">Ubah Sandi Mandiri</h3>
+            <p class="text-muted" style="margin:2px 0 0;font-size:0.78rem;">Perbarui kata sandi akun Anda secara mandiri.</p>
+          </div>
+          <form id="form-guru-change-password" class="stack-gap" style="gap:10px;">
+            <div class="field-group">
+              <label class="field-label" for="guru-pwd-old">Sandi Lama (Opsional)</label>
+              <input id="guru-pwd-old" type="password" class="input-control" placeholder="Masukkan sandi saat ini" />
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="guru-pwd-new">Sandi Baru</label>
+                <input id="guru-pwd-new" type="password" class="input-control" placeholder="Minimal 6 karakter" minlength="6" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="guru-pwd-confirm">Ulangi Sandi Baru</label>
+                <input id="guru-pwd-confirm" type="password" class="input-control" placeholder="Ketik ulang sandi baru" minlength="6" required />
+              </div>
+            </div>
+            <div class="toolbar-actions" style="justify-content:flex-end;">
+              <button id="btn-guru-save-password" type="submit" class="btn btn-secondary">
+                <i data-lucide="key-round" aria-hidden="true"></i>
+                <span>Simpan Sandi Baru</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span>&copy; <span id="footer-year">2026</span> MDTA ASY SYIFA AL MUSRI' (Bojongsoang, Kab. Bandung)</span>
+          <span>Portal Digital Madrasah &amp; Penilaian Raport</span>
+        </div>
+      </footer>
+    </div><!-- /.main-sheet -->
+  </div><!-- /.app-shell -->
+
+  <!-- MOBILE FLOATING DARK BOTTOM DOCK -->
+  <div id="mobile-bottom-dock" class="mobile-dock-wrap no-print" hidden>
+    <nav id="mobile-dock-admin" class="mobile-dock" aria-label="Navigasi Cepat Admin" hidden>
+      <button type="button" class="dock-btn active" data-dock-target="admin-tab-dashboard">
+        <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-target="admin-tab-santri">
+        <i data-lucide="users" aria-hidden="true"></i>
+        <span>Santri</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-target="admin-tab-rekap">
+        <i data-lucide="file-bar-chart-2" aria-hidden="true"></i>
+        <span>Rekap</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-target="admin-tab-kelas">
+        <i data-lucide="book-open" aria-hidden="true"></i>
+        <span>Kelas</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-action="open-drawer">
+        <i data-lucide="menu" aria-hidden="true"></i>
+        <span>Menu</span>
+      </button>
+    </nav>
+    <nav id="mobile-dock-guru" class="mobile-dock" aria-label="Navigasi Cepat Guru" hidden>
+      <button type="button" class="dock-btn active" data-dock-target="guru-tab-presensi">
+        <i data-lucide="qr-code" aria-hidden="true"></i>
+        <span>Presensi</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-target="guru-tab-absen-guru">
+        <i data-lucide="book-check" aria-hidden="true"></i>
+        <span>Absen</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-target="guru-tab-uas">
+        <i data-lucide="calculator" aria-hidden="true"></i>
+        <span>UAS</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-target="guru-tab-raport">
+        <i data-lucide="clipboard-list" aria-hidden="true"></i>
+        <span>Raport</span>
+      </button>
+      <button type="button" class="dock-btn" data-dock-action="open-drawer">
+        <i data-lucide="menu" aria-hidden="true"></i>
+        <span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================
+       MODAL DETAIL NILAI REKAP (KEPALA MADRASAH)
+       =================================================================== -->
+  <div id="modal-detail-nilai" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-nilai-modal-title" hidden>
+    <div class="modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Rincian Nilai Santri</span>
+          <h2 id="detail-nilai-modal-title" class="heading-md">Detail Nilai Kelas</h2>
+          <p id="detail-nilai-subtitle" class="text-muted" style="margin:2px 0 0;font-size:0.78rem;"></p>
+        </div>
+        <button id="btn-close-detail-nilai" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup detail nilai">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="table-scroll mobile-cards-wrap">
+          <table class="data-table mobile-cards-table mobile-cards-detail-nilai">
+            <thead>
+              <tr id="detail-nilai-thead-row">
+                <th style="width:44px;">No</th>
+                <th>Nama Santri</th>
+                <th>Harian</th>
+                <th>UAS</th>
+                <th>Kehadiran</th>
+                <th>Nilai Akhir</th>
+                <th>Predikat</th>
+              </tr>
+            </thead>
+            <tbody id="detail-nilai-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="flex-wrap:wrap;gap:8px;">
+        <button id="btn-detail-nilai-pdf" type="button" class="btn btn-secondary btn-sm">
+          <i data-lucide="file-text" aria-hidden="true"></i>
+          <span>Unduh PDF</span>
+        </button>
+        <button id="btn-detail-nilai-xlsx" type="button" class="btn btn-secondary btn-sm">
+          <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+          <span>Unduh Excel</span>
+        </button>
+        <button id="btn-detail-nilai-print" type="button" class="btn btn-secondary btn-sm">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          <span>Cetak</span>
+        </button>
+        <button id="btn-tutup-detail-nilai" type="button" class="btn btn-primary" style="margin-left:auto;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL ARSIP DOKUMEN DRIVE (Dokumen_Arsip)
+       =================================================================== -->
+  <div id="modal-arsip-drive" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="arsip-modal-title" hidden>
+    <div class="modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Google Drive MDTA ASY SYIFA AL MUSRI'</span>
+          <h2 id="arsip-modal-title" class="heading-md">Arsip Dokumen Drive</h2>
+        </div>
+        <button id="btn-close-arsip-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal Arsip Dokumen Drive">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="toolbar-actions" style="justify-content:space-between;">
+          <div id="arsip-category-filters" class="filter-chip-row" role="group" aria-label="Filter kategori dokumen">
+            <button type="button" class="filter-chip" data-arsip-cat="Semua" aria-pressed="true">Semua</button>
+            <button type="button" class="filter-chip" data-arsip-cat="Arsip Resmi" aria-pressed="false">Arsip Resmi</button>
+            <button type="button" class="filter-chip" data-arsip-cat="Impor AI" aria-pressed="false">Impor AI</button>
+            <button type="button" class="filter-chip" data-arsip-cat="Laporan PDF" aria-pressed="false">Laporan PDF</button>
+          </div>
+          <button id="btn-refresh-arsip" type="button" class="btn btn-secondary btn-sm">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+            <span>Muat Ulang</span>
+          </button>
+        </div>
+        <div class="field-group">
+          <label class="field-label sr-only" for="arsip-search-input">Cari dokumen atau folder</label>
+          <input id="arsip-search-input" type="search" class="input-control" placeholder="Cari judul dokumen, kategori, atau pengunggah..." />
+        </div>
+        <div id="arsip-drive-list" class="stack-gap" style="gap:10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <a id="arsip-drive-root-link" href="https://drive.google.com/drive/folders/1mgtcD4ipQjBjiqL6omZjBnJyuz3QAT_6" target="_blank" rel="noopener" class="btn btn-primary">
+          <i data-lucide="external-link" aria-hidden="true"></i>
+          <span>Buka Folder Utama Drive</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL MANAJEMEN PENGGUNA / GURU
+       =================================================================== -->
+  <div id="modal-user" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Kelola Akun Pengguna</span>
+          <h2 id="user-modal-title" class="heading-md">Tambah Pengguna / Guru</h2>
+        </div>
+        <button id="btn-close-user-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal pengguna">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-user" class="modal-body">
+        <input id="user-id" type="hidden" />
+        <div class="field-group">
+          <label class="field-label" for="user-nama">Nama Lengkap</label>
+          <input id="user-nama" type="text" class="input-control" placeholder="Contoh: Ustadz Ahmad Fauzi" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="user-username">Username Login</label>
+            <input id="user-username" type="text" class="input-control" placeholder="Contoh: guru1" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="user-role">Peran (Role)</label>
+            <select id="user-role" class="select-control">
+              <option value="guru">Guru</option>
+              <option value="admin">Kepala Madrasah / Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="user-password">Kata Sandi</label>
+            <input id="user-password" type="password" class="input-control" placeholder="Masukkan kata sandi" />
+            <span id="user-password-hint" class="text-muted" style="font-size:0.78rem;"></span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="user-status">Status Akun</label>
+            <select id="user-status" class="select-control">
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div id="user-kelas-ampu-group" class="field-group">
+          <span class="field-label">Kelas yang Diampu</span>
+          <div id="user-kelas-checkboxes" class="kelas-checkbox-grid"></div>
+          <span id="user-kelas-empty-hint" class="text-muted" style="font-size:0.78rem;">Centang satu atau lebih kelas yang diampu guru ini. Data guru akan terisolasi hanya untuk kelas terpilih.</span>
+        </div>
+        <p id="user-kelas-admin-note" class="text-muted" style="margin:0;font-size:0.8125rem;" hidden>Akun Kepala Madrasah / Admin memiliki akses ke seluruh kelas.</p>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:none;">
+          <button id="btn-cancel-user-modal" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btn-save-user" type="submit" class="btn btn-primary">
+            <i data-lucide="save" aria-hidden="true"></i>
+            <span>Simpan Pengguna</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL TAMBAH / EDIT SANTRI
+       =================================================================== -->
+  <div id="modal-santri" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="santri-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Data Santri Madrasah</span>
+          <h2 id="santri-modal-title" class="heading-md">Tambah Santri Baru</h2>
+        </div>
+        <button id="btn-close-santri-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal santri">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-santri" class="modal-body">
+        <input id="santri-id" type="hidden" />
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="santri-nama">Nama Lengkap Santri</label>
+            <input id="santri-nama" type="text" class="input-control" placeholder="Nama lengkap santri" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="santri-nama-ayah">Nama Ayah Kandung</label>
+            <input id="santri-nama-ayah" type="text" class="input-control" placeholder="Nama lengkap ayah kandung" maxlength="120" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="santri-nis">NIS (Nomor Induk Santri)</label>
+            <input id="santri-nis" type="text" inputmode="numeric" class="input-control mono-num" placeholder="Contoh: 2026001" maxlength="30" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="santri-nik">NIK (16 Digit)</label>
+            <input id="santri-nik" type="text" inputmode="numeric" class="input-control mono-num" placeholder="16 digit NIK santri" maxlength="16" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="santri-tempat-lahir">Tempat Lahir</label>
+            <input id="santri-tempat-lahir" type="text" class="input-control" placeholder="Contoh: Bandung" maxlength="80" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="santri-tanggal-lahir">Tanggal Lahir</label>
+            <input id="santri-tanggal-lahir" type="date" class="input-control mono-num" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="santri-jenis-kelamin">Jenis Kelamin</label>
+            <select id="santri-jenis-kelamin" class="select-control">
+              <option value="">-- Pilih Jenis Kelamin --</option>
+              <option value="Laki-laki">Laki-laki (L)</option>
+              <option value="Perempuan">Perempuan (P)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="santri-alamat">Alamat</label>
+            <input id="santri-alamat" type="text" class="input-control" placeholder="Alamat lengkap santri" maxlength="200" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="santri-kelas">Kelas</label>
+            <select id="santri-kelas" class="select-control" required></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="santri-hp">No. WhatsApp Orang Tua</label>
+            <input id="santri-hp" type="tel" class="input-control mono-num" placeholder="6281234567890" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="santri-qr-token">Token Kartu QR (Opsional)</label>
+            <div style="display:flex;gap:8px;">
+              <input id="santri-qr-token" type="text" class="input-control mono-num" placeholder="Otomatis dari ID jika kosong" />
+              <button id="btn-regen-qr-token" type="button" class="btn btn-secondary" aria-label="Buat token QR baru">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="santri-status">Status Santri</label>
+            <select id="santri-status" class="select-control">
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:none;">
+          <button id="btn-cancel-santri-modal" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btn-save-santri" type="submit" class="btn btn-accent">
+            <i data-lucide="save" aria-hidden="true"></i>
+            <span>Simpan Data Santri</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL TAMBAH / EDIT KELAS RESMI
+       =================================================================== -->
+  <div id="modal-kelas" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kelas-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Master Kelas Madrasah</span>
+          <h2 id="kelas-modal-title" class="heading-md">Tambah Kelas Resmi</h2>
+        </div>
+        <button id="btn-close-kelas-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal kelas">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-kelas" class="modal-body">
+        <input id="kelas-id" type="hidden" />
+        <div class="field-group">
+          <label class="field-label" for="kelas-nama">Nama Kelas Resmi</label>
+          <input id="kelas-nama" type="text" class="input-control" placeholder="Contoh: Kelas 7A" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="kelas-kategori-program">Kategori Program</label>
+          <select id="kelas-kategori-program" class="select-control">
+            <option value="Diniyyah">Diniyyah (Resmi)</option>
+            <option value="Tahfidz">Tahfidz</option>
+            <option value="Tarikh">Tarikh</option>
+            <option value="Wustho">Wustho</option>
+          </select>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="kelas-tingkat">Tingkat / Jenjang</label>
+            <input id="kelas-tingkat" type="text" class="input-control" placeholder="Contoh: Kelas 7 / Ula" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="kelas-status">Status</label>
+            <select id="kelas-status" class="select-control">
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="kelas-keterangan">Keterangan (Opsional)</label>
+          <input id="kelas-keterangan" type="text" class="input-control" placeholder="Contoh: Rombel Pagi" />
+        </div>
+
+        <div class="kelas-schedule-box">
+          <div class="kelas-box-header">
+            <span class="field-label" style="display:inline-flex;align-items:center;gap:6px;">
+              <i data-lucide="calendar-clock" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>Jadwal Tetap Mengajar (WIB)</span>
+            </span>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Hari Mengajar</span>
+            <div id="kelas-hari-chips" class="day-chips-group" role="group" aria-label="Pilih hari mengajar">
+              <button type="button" class="day-chip" data-kelas-hari="Sen" aria-pressed="false">Sen</button>
+              <button type="button" class="day-chip" data-kelas-hari="Sel" aria-pressed="false">Sel</button>
+              <button type="button" class="day-chip" data-kelas-hari="Rab" aria-pressed="false">Rab</button>
+              <button type="button" class="day-chip" data-kelas-hari="Kam" aria-pressed="false">Kam</button>
+              <button type="button" class="day-chip" data-kelas-hari="Jum" aria-pressed="false">Jum</button>
+              <button type="button" class="day-chip" data-kelas-hari="Sab" aria-pressed="false">Sab</button>
+              <button type="button" class="day-chip" data-kelas-hari="Min" aria-pressed="false">Min</button>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="kelas-jam-mulai">Jam Mulai</label>
+              <input id="kelas-jam-mulai" type="time" class="input-control mono-num" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="kelas-jam-selesai">Jam Selesai</label>
+              <input id="kelas-jam-selesai" type="time" class="input-control mono-num" />
+            </div>
+          </div>
+        </div>
+
+        <div class="kelas-override-box">
+          <div class="field-group">
+            <label class="field-label" for="kelas-override-status" style="display:inline-flex;align-items:center;gap:6px;">
+              <i data-lucide="calendar-range" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>Penyesuaian Sementara (Opsional, Khusus 1 Tanggal)</span>
+            </label>
+            <select id="kelas-override-status" class="select-control">
+              <option value="Normal">Normal (Ikuti Jadwal Tetap)</option>
+              <option value="Ubah Jam">Ubah Jam (Tanggal Tertentu)</option>
+              <option value="Libur">Libur (Tanggal Tertentu)</option>
+            </select>
+          </div>
+          <div id="kelas-override-fields" class="stack-gap" style="gap:10px;margin-top:8px;" hidden>
+            <div class="field-group">
+              <label class="field-label" for="kelas-override-tanggal">Tanggal Berlaku</label>
+              <input id="kelas-override-tanggal" type="date" class="input-control mono-num" />
+            </div>
+            <div id="kelas-override-time-row" class="form-grid-2" hidden>
+              <div class="field-group">
+                <label class="field-label" for="kelas-override-jam-mulai">Jam Mulai Pengganti</label>
+                <input id="kelas-override-jam-mulai" type="time" class="input-control mono-num" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="kelas-override-jam-selesai">Jam Selesai Pengganti</label>
+                <input id="kelas-override-jam-selesai" type="time" class="input-control mono-num" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="kelas-override-catatan">Catatan Singkat (Opsional)</label>
+              <input id="kelas-override-catatan" type="text" class="input-control" placeholder="Contoh: Diundur karena rapat / Libur tanggal merah" />
+            </div>
+          </div>
+        </div>
+
+        <p id="kelas-edit-hint" class="text-muted" style="margin:0;font-size:0.78rem;" hidden>Jika nama kelas diubah, seluruh data santri &amp; pemetaan guru untuk kelas ini otomatis ikut diperbarui.</p>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:none;">
+          <button id="btn-cancel-kelas-modal" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btn-save-kelas" type="submit" class="btn btn-primary">
+            <i data-lucide="save" aria-hidden="true"></i>
+            <span>Simpan Kelas</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL PEMETAAN GURU PENGAMPU PER KELAS
+       =================================================================== -->
+  <div id="modal-kelas-guru" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kelas-guru-modal-title" hidden>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Pemetaan Guru Pengampu</span>
+          <h2 id="kelas-guru-modal-title" class="heading-md">Atur Guru Pengampu</h2>
+          <p id="kelas-guru-subtitle" class="text-muted" style="margin:2px 0 0;font-size:0.78rem;"></p>
+        </div>
+        <button id="btn-close-kelas-guru-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal pemetaan guru">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-kelas-guru" class="modal-body">
+        <input id="kelas-guru-target-nama" type="hidden" />
+        <div id="kelas-guru-checkboxes" class="kelas-checkbox-grid"></div>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:none;">
+          <button id="btn-cancel-kelas-guru-modal" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btn-save-kelas-guru" type="submit" class="btn btn-primary">
+            <i data-lucide="save" aria-hidden="true"></i>
+            <span>Simpan Pemetaan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL ATUR ANGGOTA SANTRI KELAS (CHECKBOX + PENCARIAN)
+       =================================================================== -->
+  <div id="modal-kelas-santri" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kelas-santri-modal-title" hidden>
+    <div class="modal-panel modal-panel-detail">
+      <div class="modal-header detail-modal-header">
+        <div style="min-width:0;flex:1;">
+          <span class="eyebrow-label">Anggota Kelas</span>
+          <h2 id="kelas-santri-modal-title" class="heading-md">Atur Santri Kelas</h2>
+          <p id="kelas-santri-subtitle" class="text-muted detail-modal-sub"></p>
+        </div>
+        <button id="btn-close-kelas-santri-modal" type="button" class="btn btn-secondary btn-icon modal-close-touch" aria-label="Tutup modal atur santri kelas">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-kelas-santri" class="modal-body detail-modal-body">
+        <input id="kelas-santri-target-nama" type="hidden" />
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="field-group" style="flex:1 1 220px;">
+            <label class="field-label sr-only" for="kelas-santri-search">Cari santri aktif</label>
+            <input id="kelas-santri-search" type="search" class="input-control" placeholder="Cari nama santri atau kelas..." />
+          </div>
+          <span id="kelas-santri-selected-count" class="status-badge status-izin mono-num">0 dipilih</span>
+        </div>
+        <div id="kelas-santri-checkboxes" class="kelas-checkbox-grid"></div>
+        <div class="modal-footer detail-modal-footer" style="padding:12px 0 0;border-top:none;">
+          <button id="btn-cancel-kelas-santri-modal" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btn-save-kelas-santri" type="submit" class="btn btn-primary">
+            <i data-lucide="save" aria-hidden="true"></i>
+            <span>Simpan Anggota Kelas</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL PINDAH KELAS SANTRI (SATUAN)
+       =================================================================== -->
+  <div id="modal-move-kelas" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="move-kelas-modal-title" hidden>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Pemindahan Kelas Santri</span>
+          <h2 id="move-kelas-modal-title" class="heading-md">Pindahkan Santri ke Kelas</h2>
+        </div>
+        <button id="btn-close-move-kelas-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal pindah kelas">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-move-kelas" class="modal-body">
+        <input id="move-santri-id" type="hidden" />
+        <p id="move-santri-label" style="margin:0;font-weight:600;font-size:0.9375rem;"></p>
+        <div class="field-group">
+          <label class="field-label" for="move-target-kelas">Pilih Kelas Tujuan</label>
+          <select id="move-target-kelas" class="select-control" required></select>
+        </div>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:none;">
+          <button id="btn-cancel-move-kelas-modal" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btn-save-move-kelas" type="submit" class="btn btn-primary">
+            <i data-lucide="arrow-right-left" aria-hidden="true"></i>
+            <span>Pindahkan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL LIHAT / UNDUH / CETAK KARTU QR SANTRI
+       =================================================================== -->
+  <div id="modal-qr" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" hidden>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Kartu Presensi Digital</span>
+          <h2 id="qr-modal-title" class="heading-md">Kartu QR Santri</h2>
+        </div>
+        <button id="btn-close-qr-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal kartu QR">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-card-sheet">
+          <canvas id="qr-card-preview-canvas" class="qr-card-preview-canvas" aria-label="Preview Kartu QR Santri"></canvas>
+          <div id="qr-render-target" class="qr-card-code-box" hidden aria-hidden="true"></div>
+          <div id="qr-card-loading" class="text-muted" style="font-size:0.82rem;padding:12px;" hidden>Memuat template kartu...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-download-qr-png" type="button" class="btn btn-secondary">
+          <i data-lucide="download" aria-hidden="true"></i>
+          <span>Unduh PNG</span>
+        </button>
+        <button id="btn-print-qr-card" type="button" class="btn btn-primary">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          <span>Cetak Kartu QR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL DETAIL LENGKAP SANTRI
+       =================================================================== -->
+  <div id="modal-detail-santri" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-santri-modal-title" hidden>
+    <div class="modal-panel modal-panel-detail">
+      <div class="modal-header detail-modal-header">
+        <div style="min-width:0;flex:1;">
+          <span class="eyebrow-label">Profil Santri</span>
+          <h2 id="detail-santri-modal-title" class="heading-md">Detail Santri</h2>
+          <p id="detail-santri-subtitle" class="text-muted detail-modal-sub">-</p>
+        </div>
+        <button id="btn-close-detail-santri" type="button" class="btn btn-secondary btn-icon modal-close-touch" aria-label="Tutup modal detail santri">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="detail-santri-body" class="modal-body detail-modal-body"></div>
+      <div class="modal-footer detail-modal-footer">
+        <button id="btn-detail-santri-hapus" type="button" class="btn btn-danger">
+          <i data-lucide="trash-2" aria-hidden="true"></i>
+          <span>Hapus</span>
+        </button>
+        <button id="btn-detail-santri-edit" type="button" class="btn btn-primary">
+          <i data-lucide="pencil" aria-hidden="true"></i>
+          <span>Edit Data</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL DETAIL REKAP PRESENSI & NILAI SANTRI
+       =================================================================== -->
+  <div id="modal-detail-rekap" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-rekap-modal-title" hidden>
+    <div class="modal-panel modal-panel-detail">
+      <div class="modal-header detail-modal-header">
+        <div style="min-width:0;flex:1;">
+          <span id="detail-rekap-eyebrow" class="eyebrow-label">Detail Rekap Presensi</span>
+          <h2 id="detail-rekap-modal-title" class="heading-md">Detail Santri</h2>
+          <p id="detail-rekap-subtitle" class="text-muted detail-modal-sub">-</p>
+        </div>
+        <button id="btn-close-detail-rekap" type="button" class="btn btn-secondary btn-icon modal-close-touch" aria-label="Tutup modal detail rekap">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="detail-rekap-body" class="modal-body detail-modal-body"></div>
+      <div class="modal-footer detail-modal-footer" style="flex-wrap:wrap;gap:8px;">
+        <button id="btn-detail-rekap-pdf" type="button" class="btn btn-secondary btn-sm">
+          <i data-lucide="file-text" aria-hidden="true"></i>
+          <span>Unduh PDF</span>
+        </button>
+        <button id="btn-detail-rekap-xlsx" type="button" class="btn btn-secondary btn-sm">
+          <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+          <span>Unduh Excel</span>
+        </button>
+        <button id="btn-detail-rekap-print" type="button" class="btn btn-secondary btn-sm">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          <span>Cetak</span>
+        </button>
+        <button id="btn-detail-rekap-tutup" type="button" class="btn btn-secondary" style="margin-left:auto;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL UNGGAH PDF REKAP KE DRIVE
+       =================================================================== -->
+  <div id="modal-upload-pdf" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upload-pdf-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Arsip Laporan PDF</span>
+          <h2 id="upload-pdf-modal-title" class="heading-md">Unggah Laporan PDF ke Drive</h2>
+        </div>
+        <button id="btn-close-upload-pdf-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal unggah PDF">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-upload-pdf" class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="upload-pdf-filename">Nama Berkas di Google Drive</label>
+          <input id="upload-pdf-filename" type="text" class="input-control" required />
+        </div>
+        <div class="field-group">
+          <span class="field-label">Sumber Laporan PDF</span>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;">
+            <input type="radio" name="uploadPdfMode" value="snapshot" checked />
+            <span>Buat PDF langsung dari tabel rekap aktif &amp; unggah ke Drive</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;">
+            <input type="radio" name="uploadPdfMode" value="file" />
+            <span>Unggah berkas PDF hasil cetak dari perangkat Anda</span>
+          </label>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="upload-pdf-file">Pilih Berkas PDF (jika memilih unggah berkas)</label>
+          <input id="upload-pdf-file" type="file" accept=".pdf,application/pdf" class="input-control" />
+        </div>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:none;">
+          <button id="btn-cancel-upload-pdf" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btn-submit-upload-pdf" type="submit" class="btn btn-accent">
+            <i data-lucide="upload-cloud" aria-hidden="true"></i>
+            <span>Unggah ke Drive</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL ASISTEN IMPOR NILAI AI (Gemini 2.5 Flash)
+       =================================================================== -->
+  <div id="modal-import-ai" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-ai-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Ekstraksi Daftar Nilai Otomatis</span>
+          <h2 id="import-ai-modal-title" class="heading-md">Asisten Impor Nilai AI</h2>
+        </div>
+        <button id="btn-close-import-ai-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal Asisten Impor Nilai AI">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-import-ai" class="modal-body">
+        <p class="text-muted" style="margin:0;font-size:0.875rem;">
+          Unggah berkas PDF atau foto daftar nilai santri, atau tempel teks mentah nilai harian, UAS, dan kehadiran.
+        </p>
+        <div id="import-ai-error" class="inline-alert inline-alert-error" role="alert" hidden></div>
+        <div class="field-group">
+          <label class="field-label" for="import-ai-file">Unggah PDF atau Foto Daftar Nilai (Maks 6 MB)</label>
+          <input id="import-ai-file" type="file" accept=".pdf,image/*" class="input-control" />
+          <span id="import-ai-file-status" class="text-muted" style="font-size:0.78rem;">Belum ada berkas dipilih.</span>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="import-ai-text">Atau Tempel Teks Daftar Nilai</label>
+          <textarea id="import-ai-text" class="textarea-control" placeholder="Contoh per baris:&#10;Muhammad Al-Fatih, 90, 88.6, 100&#10;Aisyah Humaira, 85, 81, 90"></textarea>
+        </div>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:none;justify-content:space-between;">
+          <button id="btn-import-ai-local" type="button" class="btn btn-secondary btn-sm">
+            <i data-lucide="table" aria-hidden="true"></i>
+            <span>Urai Teks CSV Lokal</span>
+          </button>
+          <div class="toolbar-actions">
+            <button id="btn-cancel-import-ai" type="button" class="btn btn-secondary">Batal</button>
+            <button id="btn-import-ai-submit" type="submit" class="btn btn-accent">
+              <i data-lucide="file-up" aria-hidden="true"></i>
+              <span>Proses &amp; Isi Tabel</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL POPUP ABSENSI MANUAL KELAS (PORTAL GURU)
+       =================================================================== -->
+  <div id="modal-presensi-manual" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manual-presensi-modal-title" hidden>
+    <div class="modal-panel modal-panel-manual">
+      <div class="modal-header manual-modal-header">
+        <div style="min-width:0;flex:1;">
+          <h2 id="manual-presensi-modal-title" class="heading-md">Absensi Manual Kelas</h2>
+          <p id="guru-santri-sync-status" class="text-muted manual-modal-sub">Menyiapkan daftar santri kelas ampu...</p>
+        </div>
+        <button id="btn-close-manual-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup popup absensi manual">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="manual-modal-toolbar">
+        <div class="manual-modal-quickbar">
+          <div id="manual-kelas-filter-wrap" class="manual-kelas-filter" hidden>
+            <label class="sr-only" for="manual-santri-kelas">Pilih Kelas Ampu</label>
+            <select id="manual-santri-kelas" class="select-control"></select>
+          </div>
+          <button id="btn-manual-mark-all-hadir" type="button" class="btn btn-accent btn-sm">
+            <i data-lucide="check-check" aria-hidden="true"></i>
+            <span>Tandai Semua Hadir</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body manual-modal-body">
+        <div id="guru-manual-roster-list" class="manual-roster-list"></div>
+      </div>
+
+      <div class="modal-footer manual-modal-footer">
+        <button id="btn-cancel-manual-modal" type="button" class="btn btn-secondary">Tutup</button>
+        <button id="btn-submit-presensi-manual" type="button" class="btn btn-primary">
+          <i data-lucide="save" aria-hidden="true"></i>
+          <span>Simpan Semua Presensi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL IMPOR MASSAL CSV SANTRI
+       =================================================================== -->
+  <div id="modal-import-santri-csv" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-santri-csv-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Impor Massal Data Santri</span>
+          <h2 id="import-santri-csv-title" class="heading-md">Impor Santri dari CSV</h2>
+        </div>
+        <button id="btn-close-import-santri-csv" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal impor CSV">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body stack-gap">
+        <div class="toolbar-actions" style="justify-content:space-between;">
+          <span class="text-muted" style="font-size:0.78rem;">Mendukung Excel (.xlsx), CSV (.csv), dan PDF teks (.pdf).</span>
+          <button id="btn-download-template-santri" type="button" class="btn btn-secondary btn-sm">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Unduh Template Excel (.xlsx)</span>
+          </button>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="import-santri-csv-file">Pilih File (.xlsx, .csv, .pdf)</label>
+          <input id="import-santri-csv-file" type="file" accept=".xlsx,.xls,.csv,.pdf,text/csv,application/pdf" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="import-santri-csv-text">Atau Tempel Data CSV (Kolom: nama_lengkap, kelas, jenis_kelamin, alamat, no_wa_ortu)</label>
+          <textarea id="import-santri-csv-text" rows="7" class="input-control" placeholder="nama_lengkap,kelas,jenis_kelamin,alamat,no_wa_ortu&#10;Ahmad Fauzi,Diniyyah 1,L,Kp. Cijagra RT 01,081234567890&#10;Siti Aisyah,Diniyyah 1,P,Kp. Bojongsoang RT 03,081298765432"></textarea>
+        </div>
+        <p id="import-santri-csv-preview" class="text-muted" style="margin:0;font-size:0.8rem;">Siap membaca baris CSV. Token QR dibuat otomatis.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-import-santri-csv" type="button" class="btn btn-secondary">Batal</button>
+        <button id="btn-submit-import-santri-csv" type="button" class="btn btn-primary">
+          <i data-lucide="upload" aria-hidden="true"></i>
+          <span>Impor Santri</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL PENGATURAN LEMBAGA (IDENTITAS RESMI KOP SURAT & PERIODE)
+       =================================================================== -->
+  <div id="modal-pengaturan-lembaga" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lembaga-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Konfigurasi Resmi</span>
+          <h2 id="lembaga-modal-title" class="heading-md">Pengaturan Lembaga MDTA</h2>
+        </div>
+        <button id="btn-close-lembaga-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup pengaturan lembaga">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="form-pengaturan-lembaga" class="modal-body stack-gap">
+        <div class="field-group">
+          <label class="field-label" for="lembaga-nama">Nama Madrasah</label>
+          <input id="lembaga-nama" type="text" class="input-control" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="lembaga-nsm">NSM / NPSN</label>
+            <input id="lembaga-nsm" type="text" class="input-control" placeholder="Opsional" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="lembaga-alamat">Alamat / Lokasi</label>
+            <input id="lembaga-alamat" type="text" class="input-control" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="lembaga-kepsek-nama">Nama Kepala Madrasah</label>
+            <input id="lembaga-kepsek-nama" type="text" class="input-control" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="lembaga-kepsek-nip">NIP / NUPTK Kepsek</label>
+            <input id="lembaga-kepsek-nip" type="text" class="input-control" placeholder="Opsional" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="lembaga-kota">Kota / Kabupaten (Titimangsa PDF)</label>
+            <input id="lembaga-kota" type="text" class="input-control" value="Bojongsoang" placeholder="Bojongsoang" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="lembaga-tahun-ajaran">Tahun Ajaran Aktif</label>
+            <input id="lembaga-tahun-ajaran" type="text" class="input-control" placeholder="2026/2027" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lembaga-semester">Semester Aktif</label>
+          <select id="lembaga-semester" class="select-control">
+            <option value="Ganjil">Ganjil</option>
+            <option value="Genap">Genap</option>
+          </select>
+        </div>
+        <div class="modal-footer" style="padding:8px 0 0;border-top:none;">
+          <button id="btn-cancel-lembaga-modal" type="button" class="btn btn-secondary">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL RESTORE BACKUP JSON
+       =================================================================== -->
+  <div id="modal-restore-backup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restore-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-label">Pemulihan Data</span>
+          <h2 id="restore-modal-title" class="heading-md">Pulihkan Data dari Backup JSON</h2>
+        </div>
+        <button id="btn-close-restore-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal restore">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body stack-gap">
+        <div class="field-group">
+          <label class="field-label" for="restore-backup-file">Pilih File Backup (.json)</label>
+          <input id="restore-backup-file" type="file" accept=".json,application/json" class="input-control" />
+        </div>
+        <p id="restore-backup-preview" class="text-muted" style="margin:0;font-size:0.8rem;">Pilih file Backup-Portal-MDTA-*.json untuk memulihkan state lokal dan menyinkronkan data santri/kelas.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-restore-modal" type="button" class="btn btn-secondary">Batal</button>
+        <button id="btn-submit-restore-backup" type="button" class="btn btn-primary">Pulihkan Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL KONFIRMASI AKSI
+       =================================================================== -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="heading-md">Konfirmasi</h2>
+        <button id="btn-close-confirm-modal" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup dialog konfirmasi">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" style="margin:0;font-size:0.9375rem;"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-secondary">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-danger">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
