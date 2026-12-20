@@ -182,7 +182,7 @@ summary:focus-visible,
   -webkit-backdrop-filter: none;
   border-bottom: 1px solid var(--glass-border);
   box-shadow: 0 4px 18px rgba(29, 59, 8, 0.08);
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: none;
 }
 
 /* Indikator Progress Bar Gulir di Atas Header */
@@ -1896,11 +1896,12 @@ html.light .filter-chip[aria-pressed="true"] {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  animation: backdropFadeIn 0.2s ease both;
+  opacity: 1;
+  animation: none;
 }
 
 .modal-backdrop.is-closing {
-  animation: backdropFadeOut 0.18s var(--ease-exit) both;
+  animation: backdropFadeOut 0.14s var(--ease-exit) both;
   pointer-events: none;
 }
 
@@ -1910,13 +1911,14 @@ html.light .filter-chip[aria-pressed="true"] {
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-surface);
+  background-color: var(--surface-bg, #FFFFFF);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-modal);
   overflow: hidden;
-  animation: modalEnter 0.28s var(--ease-fluid) both;
+  opacity: 1;
+  animation: none;
 }
 
 .modal-backdrop.is-closing .modal-panel {
@@ -8086,15 +8088,15 @@ body:not(.is-authenticated) {
 
 .kepsek-control-card,
 .guru-banner {
-  background: var(--sheet-bg);
-  border: 1px solid var(--border);
+  background: var(--surface-bg);
+  border: 1px solid var(--border-color);
   border-radius: 20px;
   box-shadow: var(--shadow-card);
 }
 
 .surface-card {
-  background: var(--sheet-bg);
-  border: 1px solid var(--border);
+  background: var(--surface-bg);
+  border: 1px solid var(--border-color);
   border-radius: 20px;
   box-shadow: var(--shadow-card);
 }
@@ -8454,7 +8456,7 @@ html.dark .status-pill-right {
 }
 
 .home-features-heading h2 {
-  font-size: 0.95rem;
+  font-size: 1.06rem;
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
@@ -8582,7 +8584,8 @@ html.dark .home-feature-metric {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
@@ -8811,7 +8814,97 @@ html.dark .uas-row-inline-error {
 }
 
 html.dark body {
-  background: var(--bg-canvas, #0B1120);
+  background: var(--bg-canvas, #0F172A);
+}
+
+/* Explicit Dark Mode High-Contrast Surface Enforcement */
+html.dark .site-header {
+  background: #0F172A !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .surface-card,
+html.dark .kepsek-control-card,
+html.dark .guru-banner {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+}
+
+html.dark .brand-title,
+html.dark .header-greeting-title,
+html.dark #header-user-name {
+  color: #F8FAFC !important;
+}
+
+html.dark .brand-subtitle,
+html.dark .header-greeting-date {
+  color: #94A3B8 !important;
+}
+
+html.dark .modal-panel {
+  background-color: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+
+/* Symmetrical Login Card Header */
+#view-login .login-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+/* Unified Clean Backbar on Calculators */
+.calc-view-backbar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 0 8px !important;
+  margin: 0 !important;
+}
+
+/* Responsive Tab Labels in #rekap-mode-tabs */
+#rekap-mode-tabs .tab-label-mobile {
+  display: none;
+}
+
+/* Raport Weight Grid & Preset Controls */
+.weights-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.raport-weight-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.raport-preset-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.checkbox-pill {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Keep non-hidden drawer snappy on open */
+.nav-drawer:not([hidden]) {
+  opacity: 1;
+  transform: translateX(0);
+  animation: none;
 }
 
 /* Absen Guru Form Footer & Photo Preview */

@@ -2645,19 +2645,19 @@
         <div class="sub-surface no-print">
           <div class="section-toolbar" style="margin-bottom:8px;">
             <strong style="font-size:0.9rem;">Pengaturan Bobot Penilaian (%)</strong>
-            <div class="toolbar-actions">
+            <div class="raport-weight-actions">
               <span id="${scope}-raport-weight-badge" class="status-badge status-hadir mono-num">Total: 100%</span>
               <button type="button" id="${scope}-raport-weight-balance" class="btn btn-secondary btn-sm">Seimbangkan 100%</button>
               <button type="button" id="${scope}-raport-weight-reset" class="btn btn-secondary btn-sm">Reset 40/40/20</button>
             </div>
           </div>
-          <div class="toolbar-actions" style="margin-bottom:10px;gap:6px;">
-            <span class="text-muted" style="font-size:0.78rem;">Preset:</span>
-            <button type="button" class="btn btn-secondary btn-sm" data-weight-preset="diniyyah">Standar Diniyyah</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-weight-preset="tahfidz">Fokus Tahfidz</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-weight-preset="kehadiran">Plus Kehadiran</button>
+          <div class="raport-preset-row">
+            <span class="text-muted raport-preset-label" style="font-size:0.78rem;">Preset:</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-weight-preset="diniyyah">Standar</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-weight-preset="tahfidz">Tahfidz</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-weight-preset="kehadiran">Kehadiran</button>
           </div>
-          <div class="weights-bar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;">
+          <div class="weights-bar">
             <div class="raport-weight-card">
               <div class="raport-weight-head">
                 <label class="checkbox-pill"><input id="${scope}-w-on-harian" type="checkbox" checked /><span>Harian</span></label>

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tpa-static-v20261220-01';
+const CACHE_NAME = 'tpa-static-v20261221-02';
 const PRECACHE_URLS = [
   './',
   './index.html',

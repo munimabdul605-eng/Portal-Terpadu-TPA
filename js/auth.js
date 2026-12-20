@@ -988,6 +988,7 @@
     forceLogout,
     openNavDrawer,
     closeNavDrawer,
+    syncMobileDockActive,
     updateHeaderAuthUI,
     routeToPortal,
     checkBackendHealth,

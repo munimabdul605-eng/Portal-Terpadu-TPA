@@ -59,6 +59,7 @@ body.is-authenticated #btn-close-nav-drawer,
   display: none !important;
 }
 
+body.is-authenticated #app-nav-drawer .rail-brand-badge,
 body.is-authenticated #app-nav-drawer .tab-sliding-indicator,
 body.is-authenticated #app-nav-drawer .drawer-nav-item::before,
 body.is-authenticated #app-nav-drawer .drawer-nav-item[data-tooltip]::after,
@@ -154,7 +155,7 @@ body.is-authenticated #app-nav-drawer .portal-tablist.drawer-nav-list .tab-btn {
   border: 1px solid transparent !important;
   text-align: left !important;
   box-shadow: none !important;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  transition: none !important;
 }
 
 body.is-authenticated #app-nav-drawer .drawer-nav-item svg,
@@ -286,7 +287,8 @@ body.is-authenticated .site-header {
 }
 
 html.dark body.is-authenticated .site-header {
-  background: rgba(15, 23, 42, 0.96);
+  background: #0F172A !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .header-greeting-wrap {

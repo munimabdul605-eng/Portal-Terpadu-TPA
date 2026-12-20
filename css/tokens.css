@@ -40,6 +40,8 @@ html.light {
   --input-bg: #F8FAFC;
 
   /* Permukaan & Latar Bersih MDTA */
+  --surface-bg: #FFFFFF;
+  --border-color: #E2E8F0;
   --bg-canvas: #F8FAFC;
   --bg-mesh-gradient: none;
   --bg-band: #FFFFFF;
@@ -163,6 +165,8 @@ html.dark {
   --border: #334155;
   --input-bg: #1E293B;
 
+  --surface-bg: #1E293B;
+  --border-color: #334155;
   --bg-canvas: #0F172A;
   --bg-mesh-gradient: none;
   --bg-band: #0F172A;

@@ -46,8 +46,8 @@ body.is-authenticated .main-sheet {
 }
 
 html.dark .site-header {
-  background: rgba(15, 23, 42, 0.96);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: #0F172A !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 .site-header .header-inner {
@@ -322,6 +322,14 @@ html.dark #mobile-bottom-dock .mobile-dock-btn.active {
   text-overflow: ellipsis;
 }
 
+#rekap-mode-tabs .tab-label-desktop {
+  display: none !important;
+}
+
+#rekap-mode-tabs .tab-label-mobile {
+  display: inline !important;
+}
+
 #rekap-mode-tabs .report-mode-btn svg {
   display: none;
 }
@@ -334,9 +342,16 @@ html.dark #mobile-bottom-dock .mobile-dock-btn.active {
 
 /* Mobile Header Touch Targets & Dark Mode Border */
 #btn-theme-toggle,
+#btn-header-quick-qr,
+#btn-refresh-dashboard,
+.btn-refresh-compact,
+#btn-toggle-password {
+  min-width: 40px !important;
+  min-height: 40px !important;
+}
+
+#btn-theme-toggle,
 #btn-header-quick-qr {
-  min-width: 42px !important;
-  min-height: 42px !important;
   width: 42px;
   height: 42px;
 }
@@ -353,6 +368,16 @@ html.dark #btn-header-quick-qr {
   background: #FFFFFF !important;
   color: #0F172A !important;
   border-right: 1px solid #E2E8F0 !important;
+}
+.nav-drawer:not([hidden]) {
+  width: min(300px, 84vw) !important;
+  max-width: 84vw !important;
+  left: 0 !important;
+  right: auto !important;
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+  animation: none !important;
+  overflow-y: auto !important;
 }
 .nav-drawer .drawer-head {
   background: #F8FAFC !important;
@@ -425,6 +450,7 @@ html.dark .nav-drawer #btn-close-nav-drawer {
 
 #admin-panel-rekap .filter-grid,
 #admin-panel-rekap .rekap-filter-grid,
+#admin-panel-rekap .form-grid,
 #modal-uas-history .form-grid,
 #modal-raport-history .form-grid {
   display: grid !important;
@@ -432,12 +458,55 @@ html.dark .nav-drawer #btn-close-nav-drawer {
   gap: 8px !important;
 }
 
+.weights-bar,
 .raport-weights-grid,
 .weight-inputs-grid,
 .bobot-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px !important;
+}
+
+.raport-weight-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  width: 100%;
+}
+
+.raport-weight-actions > .status-badge {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.raport-preset-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  width: 100%;
+}
+
+.raport-preset-row > .raport-preset-label {
+  grid-column: 1 / -1;
+}
+
+.raport-preset-row .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 6px 4px !important;
+  font-size: 0.72rem !important;
+}
+
+.action-panel-dark .toolbar-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+.action-panel-dark .toolbar-actions .btn {
+  width: 100%;
+  justify-content: center;
 }
 
 /* No nested scroll inside Mobile Bottom Sheet modals */

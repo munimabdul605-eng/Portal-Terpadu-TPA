@@ -30,11 +30,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
 
-  <link rel="stylesheet" href="./css/tokens.css?v=20261219-01" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261221-tpa2" />
   <link rel="stylesheet" href="./libs/lenis.css" />
-  <link rel="stylesheet" href="./css/style.css?v=20261219-02" />
-  <link rel="stylesheet" href="./css/desktop.css?v=20261219-02" media="(min-width: 960px)" />
-  <link rel="stylesheet" href="./css/mobile.css?v=20261219-02" media="(max-width: 959px)" />
+  <link rel="stylesheet" href="./css/style.css?v=20261221-tpa2" />
+  <link rel="stylesheet" href="./css/desktop.css?v=20261221-tpa2" media="(min-width: 960px)" />
+  <link rel="stylesheet" href="./css/mobile.css?v=20261221-tpa2" media="(max-width: 959px)" />
 
   <script defer src="./libs/lucide.min.js"></script>
   <script defer src="./libs/qrcode.min.js"></script>
@@ -52,11 +52,11 @@
   <script defer src="./js/lembaga-settings.js?v=20261220-tpa1"></script>
   <script defer src="./js/api.js?v=20261220-tpa1"></script>
   <script defer src="./js/export-utils.js?v=20261220-tpa1"></script>
-  <script defer src="./js/calculators.js?v=20261220-tpa1"></script>
-  <script defer src="./js/admin.js?v=20261220-tpa1"></script>
+  <script defer src="./js/calculators.js?v=20261221-tpa2"></script>
+  <script defer src="./js/admin.js?v=20261221-tpa2"></script>
   <script defer src="./js/guru.js?v=20261220-tpa1"></script>
   <script defer src="./js/motion-effects.js?v=20261219-01"></script>
-  <script defer src="./js/auth.js?v=20261220-tpa1"></script>
+  <script defer src="./js/auth.js?v=20261221-tpa2"></script>
 </head>
 <body>
   <div id="appSplashScreen" class="app-splash-screen no-print" aria-hidden="true">
@@ -447,7 +447,7 @@
                 <span class="home-feature-icon icon-pastel-slate"><i data-lucide="folder-cog" aria-hidden="true"></i></span>
                 <span class="home-feature-arrow" aria-hidden="true">&rarr;</span>
               </div>
-              <h3 class="home-feature-title">Arsip &amp; Pengaturan</h3>
+              <h3 class="home-feature-title">Arsip &amp; Setelan</h3>
               <p class="home-feature-desc">Arsip Drive, kop surat lembaga, dan backup JSON.</p>
               <span class="home-feature-metric">Administrasi</span>
             </button>
@@ -854,15 +854,18 @@
           <div id="rekap-mode-tabs" class="report-mode-tabs no-print" role="group" aria-label="Jenis rekap bulanan">
             <button id="btn-rekap-mode-santri" type="button" class="report-mode-btn" data-rekap-mode="santri" aria-pressed="true">
               <i data-lucide="users" aria-hidden="true"></i>
-              <span>Kehadiran Santri</span>
+              <span class="tab-label-desktop">Kehadiran Santri</span>
+              <span class="tab-label-mobile">Santri</span>
             </button>
             <button id="btn-rekap-mode-guru" type="button" class="report-mode-btn" data-rekap-mode="guru" aria-pressed="false">
               <i data-lucide="book-check" aria-hidden="true"></i>
-              <span>Kehadiran Guru</span>
+              <span class="tab-label-desktop">Kehadiran Guru</span>
+              <span class="tab-label-mobile">Guru</span>
             </button>
             <button id="btn-rekap-mode-nilai" type="button" class="report-mode-btn" data-rekap-mode="nilai" aria-pressed="false">
               <i data-lucide="award" aria-hidden="true"></i>
-              <span>Nilai &amp; Raport</span>
+              <span class="tab-label-desktop">Nilai &amp; Raport</span>
+              <span class="tab-label-mobile">Nilai</span>
             </button>
           </div>
 

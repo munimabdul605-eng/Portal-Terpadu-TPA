@@ -129,6 +129,9 @@
         .filter((k) => k.nama_kelas)
         .sort((a, b) => a.nama_kelas.localeCompare(b.nama_kelas));
     }
+    if (STATE.loaded && (STATE.loaded.bootstrap || STATE.loaded.kelas)) {
+      return [];
+    }
     const set = new Set();
     (STATE.santri || []).forEach((s) => {
       if (s.kelas) set.add(s.kelas);
@@ -4501,7 +4504,7 @@
       syncClassFilterOptions();
       renderSantriTable();
     } else if (tbody) {
-      tbody.innerHTML = UI.renderSkeletonRows(4, 6);
+      tbody.innerHTML = UI.renderSkeletonRows(6, 6);
     }
 
     if (!force && (STATE.loaded.santri || STATE.loaded.bootstrap) && hasCache) {
@@ -7506,6 +7509,9 @@
     if (raportPanel) raportPanel.hidden = true;
     if (uasDrawerBtn) uasDrawerBtn.classList.remove('is-active');
     if (raportDrawerBtn) raportDrawerBtn.classList.remove('is-active');
+    if (root.MDTA_AUTH && typeof root.MDTA_AUTH.syncMobileDockActive === 'function') {
+      root.MDTA_AUTH.syncMobileDockActive();
+    }
   }
 
   function openAdminCalculator(calcType) {
@@ -7513,6 +7519,10 @@
     if (tabController && typeof tabController.clearSelection === 'function') {
       tabController.clearSelection();
     }
+    document.querySelectorAll('#admin-tablist [role="tab"]').forEach((t) => {
+      t.setAttribute('aria-selected', 'false');
+      t.classList.remove('active');
+    });
     const uasPanel = document.getElementById('admin-panel-uas');
     const raportPanel = document.getElementById('admin-panel-raport');
     const uasDrawerBtn = document.getElementById('btn-drawer-admin-uas');
@@ -7521,6 +7531,9 @@
     if (raportPanel) raportPanel.hidden = target !== 'raport';
     if (uasDrawerBtn) uasDrawerBtn.classList.toggle('is-active', target === 'uas');
     if (raportDrawerBtn) raportDrawerBtn.classList.toggle('is-active', target === 'raport');
+    if (root.MDTA_AUTH && typeof root.MDTA_AUTH.syncMobileDockActive === 'function') {
+      root.MDTA_AUTH.syncMobileDockActive();
+    }
 
     if (target === 'uas') {
       root.MDTA_CALC.mountUAS(document.getElementById('admin-uas-mount'), {
