@@ -3,8 +3,8 @@
 
   const STORAGE_KEY = 'tpa_lembaga_settings_v1';
   const BRANDING_CACHE = 'tpa-custom-branding-v1';
-  const DEFAULT_LOGO = './assets/logo-mdta-asy-syifa.png';
-  const DEFAULT_ICON = './assets/icon-192.png';
+  const DEFAULT_LOGO = './LogoTpa.png?v=20261221-logo3';
+  const DEFAULT_ICON = './LogoTpa.png?v=20261221-logo3';
   const DEFAULTS = {
     nama: 'Portal Terpadu TPA',
     yayasan: 'YAYASAN DARUL ULUM CANGKUANG',
@@ -127,7 +127,7 @@
     const manifestUrl = new URL('./manifest.json', baseUrl).href;
     const icon192Url = new URL('./assets/icon-192.png', baseUrl).href;
     const icon512Url = new URL('./assets/icon-512.png', baseUrl).href;
-    const logoAssetUrl = new URL('./assets/logo-mdta-asy-syifa.png', baseUrl).href;
+    const logoAssetUrl = new URL('./LogoTpa.png', baseUrl).href;
     const manifestLink = document.querySelector('link[rel="manifest"]');
 
     if (!data.logo_data_url) {

@@ -1562,6 +1562,7 @@
         response = await fetch(reqKey, {
           method: 'GET',
           redirect: 'follow',
+          credentials: 'omit',
         });
       } catch (err) {
         throw new Error(`Gagal terhubung ke server (${action}): periksa koneksi internet atau akses deployment Apps Script.`);
@@ -1660,6 +1661,7 @@
       response = await fetch(CONFIG.GAS_WEB_APP_URL, {
         method: 'POST',
         redirect: 'follow',
+        credentials: 'omit',
         headers: {
           'Content-Type': 'text/plain;charset=utf-8',
         },
