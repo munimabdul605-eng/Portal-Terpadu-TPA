@@ -667,7 +667,7 @@
     const list = Array.isArray(activeClasses) ? activeClasses : [];
     if (list.length < 2) {
       bar.hidden = true;
-      bar.innerHTML = '';
+      bar.replaceChildren();
       return;
     }
 
@@ -2852,8 +2852,7 @@
     const q = String(query || '').trim().toLowerCase();
     const activeSantri = (STATE.santri || [])
       .filter((s) => API.isActiveSantri(s) && s.id_santri)
-      .slice()
-      .sort((a, b) => String(a.nama_lengkap || '').localeCompare(String(b.nama_lengkap || ''), 'id'));
+      .toSorted((a, b) => String(a.nama_lengkap || '').localeCompare(String(b.nama_lengkap || ''), 'id'));
 
     const filtered = activeSantri.filter((s) => {
       if (!q) return true;
@@ -4370,7 +4369,7 @@
     if (filtered.length === 0) {
       if (paginationEl) {
         paginationEl.hidden = true;
-        paginationEl.innerHTML = '';
+        paginationEl.replaceChildren();
       }
       updateBulkSantriBar(filtered);
       tbody.innerHTML = `
@@ -5008,7 +5007,7 @@
     };
 
     const qrBox = document.getElementById('qr-render-target');
-    qrBox.innerHTML = '';
+    qrBox.replaceChildren();
 
     if (typeof root.QRCode === 'function') {
       new root.QRCode(qrBox, {
@@ -6236,8 +6235,7 @@
           String(r.status || '').toLowerCase().includes(q)
         );
       })
-      .slice()
-      .sort((a, b) => {
+      .toSorted((a, b) => {
         const dCmp = String(a.tanggal || '').localeCompare(String(b.tanggal || ''));
         if (dCmp !== 0) return dCmp;
         const tCmp = String(a.waktu_masuk || '').localeCompare(String(b.waktu_masuk || ''));
@@ -7109,6 +7107,7 @@
       });
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
+          if (e.isComposing || e.keyCode === 229) return;
           e.preventDefault();
           if (searchDebounce) clearTimeout(searchDebounce);
           localState.rekapNilaiPage = 1;
