@@ -2,7 +2,7 @@
 <html lang="id" class="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Portal Terpadu TPA — YAYASAN DARUL ULUM CANGKUANG</title>
   <meta name="description" content="Sistem Informasi dan Portal Terpadu TPA - YAYASAN DARUL ULUM CANGKUANG (NPSN: 70023603), Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung." />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
@@ -33,11 +33,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
 
-  <link rel="stylesheet" href="./css/tokens.css?v=20261221-tpa2" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261221-ux1" />
   <link rel="stylesheet" href="./libs/lenis.css" />
-  <link rel="stylesheet" href="./css/style.css?v=20261221-tpa2" />
-  <link rel="stylesheet" href="./css/desktop.css?v=20261221-tpa2" media="(min-width: 960px)" />
-  <link rel="stylesheet" href="./css/mobile.css?v=20261221-tpa2" media="(max-width: 959px)" />
+  <link rel="stylesheet" href="./css/style.css?v=20261221-ux1" />
+  <link rel="stylesheet" href="./css/desktop.css?v=20261221-ux1" media="(min-width: 960px)" />
+  <link rel="stylesheet" href="./css/mobile.css?v=20261221-ux1" media="(max-width: 959px)" />
 
   <script defer src="./libs/lucide.min.js"></script>
   <script defer src="./libs/qrcode.min.js"></script>
@@ -251,11 +251,11 @@
               <span id="theme-toggle-label">Gelap</span>
             </button>
 
-            <div id="header-user-chip" class="user-session-chip" hidden>
+            <button type="button" id="header-user-chip" class="user-session-chip" aria-label="Buka menu profil dan navigasi" hidden>
               <span id="header-user-avatar" class="user-avatar-circle" aria-hidden="true">U</span>
               <span id="header-user-name" class="header-chip-name">-</span>
               <span id="header-user-role" class="user-role-tag">-</span>
-            </div>
+            </button>
           </div>
         </div>
       </header>
