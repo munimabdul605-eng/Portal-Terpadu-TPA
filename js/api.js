@@ -1581,7 +1581,7 @@
   }
 
   const GET_RESP_MEM_CACHE = new Map();
-  const GET_RESP_SESSION_PREFIX = 'mdta_gas_get_v1_';
+  const GET_RESP_SESSION_PREFIX = 'tpa_gas_get_v1_';
   const GET_RESP_TTL_MS = 180000;
 
   function readGetResponseCache(reqKey) {
@@ -2762,7 +2762,7 @@
   const bootstrapInflight = new Map();
 
   function cacheKeyFull(key) {
-    return (CONFIG.CACHE_PREFIX || 'mdta_swr_v1_') + key;
+    return (CONFIG.CACHE_PREFIX || 'tpa_swr_v1_') + key;
   }
 
   function readCache(key) {
@@ -2797,7 +2797,7 @@
 
   function clearAllCache() {
     clearGetResponseCache();
-    const prefix = CONFIG.CACHE_PREFIX || 'mdta_swr_v1_';
+    const prefix = CONFIG.CACHE_PREFIX || 'tpa_swr_v1_';
     try {
       if (root.localStorage) {
         const toRemove = [];

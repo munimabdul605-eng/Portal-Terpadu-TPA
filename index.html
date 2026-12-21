@@ -14,7 +14,7 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('mdta_theme');
+        var saved = localStorage.getItem('tpa_theme');
         var metaCs = document.querySelector('meta[name="color-scheme"]');
         if (metaCs) metaCs.content = saved === 'dark' ? 'dark' : (saved === 'light' ? 'light' : 'light dark');
         if (saved === 'dark') {
@@ -50,16 +50,16 @@
   <script defer src="./libs/ScrollTrigger.min.js"></script>
   <script defer src="./libs/lenis.min.js"></script>
 
-  <script defer src="./js/config.js?v=20261220-tpa1"></script>
-  <script defer src="./js/offline-queue.js?v=20261220-01"></script>
-  <script defer src="./js/lembaga-settings.js?v=20261221-logo2"></script>
-  <script defer src="./js/api.js?v=20261220-tpa1"></script>
+  <script defer src="./js/config.js?v=20261221-pwa1"></script>
+  <script defer src="./js/offline-queue.js?v=20261221-pwa1"></script>
+  <script defer src="./js/lembaga-settings.js?v=20261221-pwa1"></script>
+  <script defer src="./js/api.js?v=20261221-pwa1"></script>
   <script defer src="./js/export-utils.js?v=20261221-logo1"></script>
   <script defer src="./js/calculators.js?v=20261221-tpa2"></script>
-  <script defer src="./js/admin.js?v=20261221-logo1"></script>
-  <script defer src="./js/guru.js?v=20261220-tpa1"></script>
+  <script defer src="./js/admin.js?v=20261221-pwa1"></script>
+  <script defer src="./js/guru.js?v=20261221-pwa1"></script>
   <script defer src="./js/motion-effects.js?v=20261219-01"></script>
-  <script defer src="./js/auth.js?v=20261221-tpa2"></script>
+  <script defer src="./js/auth.js?v=20261221-pwa1"></script>
 </head>
 <body>
   <div id="appSplashScreen" class="app-splash-screen no-print" aria-hidden="true">
@@ -75,7 +75,7 @@
   <script>
     (function () {
       try {
-        var raw = localStorage.getItem('mdta_lembaga_settings_v1');
+        var raw = localStorage.getItem('tpa_lembaga_settings_v1');
         if (!raw) return;
         var cfg = JSON.parse(raw);
         if (cfg && cfg.logo_data_url && /^(data:image\/|https?:\/\/)/i.test(cfg.logo_data_url)) {

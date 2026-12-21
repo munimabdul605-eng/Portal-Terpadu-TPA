@@ -47,7 +47,7 @@
   try {
     guruNotifEnabled = Boolean(
       root.localStorage &&
-      root.localStorage.getItem('mdta_guru_notif_enabled') === '1' &&
+      root.localStorage.getItem('tpa_guru_notif_enabled') === '1' &&
       typeof root.Notification === 'function' &&
       root.Notification.permission === 'granted'
     );
@@ -56,7 +56,7 @@
   }
   const remindedScheduleKeys = new Set();
   try {
-    const savedRem = root.sessionStorage && root.sessionStorage.getItem('mdta_guru_reminded_v1');
+    const savedRem = root.sessionStorage && root.sessionStorage.getItem('tpa_guru_reminded_v1');
     if (savedRem) {
       const parsedRem = JSON.parse(savedRem);
       if (Array.isArray(parsedRem)) parsedRem.forEach((k) => remindedScheduleKeys.add(String(k)));
@@ -975,7 +975,7 @@
   let scanAudioCtx = null;
             let scanSoundMuted = false;
             try {
-              scanSoundMuted = root.localStorage && root.localStorage.getItem('mdta_qr_muted') === '1';
+              scanSoundMuted = root.localStorage && root.localStorage.getItem('tpa_qr_muted') === '1';
             } catch (e) {
               scanSoundMuted = false;
             }
@@ -1683,7 +1683,7 @@ function bindQRPanelEvents() {
       soundToggleBtn.addEventListener('click', () => {
         scanSoundMuted = !scanSoundMuted;
         try {
-          if (root.localStorage) root.localStorage.setItem('mdta_qr_muted', scanSoundMuted ? '1' : '0');
+          if (root.localStorage) root.localStorage.setItem('tpa_qr_muted', scanSoundMuted ? '1' : '0');
         } catch (e) {
           // Abaikan jika storage tidak tersedia
         }
@@ -1712,7 +1712,7 @@ function persistRemindedScheduleKey(key) {
   try {
     if (root.sessionStorage) {
       const tail = Array.from(remindedScheduleKeys).slice(-40);
-      root.sessionStorage.setItem('mdta_guru_reminded_v1', JSON.stringify(tail));
+      root.sessionStorage.setItem('tpa_guru_reminded_v1', JSON.stringify(tail));
     }
   } catch (err) {
     // Abaikan jika sessionStorage tidak tersedia
@@ -2082,7 +2082,7 @@ function bindScheduleReminderEvents() {
       if (root.Notification.permission === 'granted') {
         guruNotifEnabled = !guruNotifEnabled;
         try {
-          if (root.localStorage) root.localStorage.setItem('mdta_guru_notif_enabled', guruNotifEnabled ? '1' : '0');
+          if (root.localStorage) root.localStorage.setItem('tpa_guru_notif_enabled', guruNotifEnabled ? '1' : '0');
         } catch (err) {
           // Abaikan
         }
@@ -2093,7 +2093,7 @@ function bindScheduleReminderEvents() {
       try {
         const perm = await root.Notification.requestPermission();
         guruNotifEnabled = perm === 'granted';
-        if (root.localStorage) root.localStorage.setItem('mdta_guru_notif_enabled', guruNotifEnabled ? '1' : '0');
+        if (root.localStorage) root.localStorage.setItem('tpa_guru_notif_enabled', guruNotifEnabled ? '1' : '0');
         syncGuruNotifButton();
         if (guruNotifEnabled) {
           UI.toast('Notifikasi pengingat kelas berhasil diaktifkan.', 'success');
@@ -2434,7 +2434,7 @@ function bindGuruAbsenAndProfilEvents() {
       const match = todayLogs.find((r) => (!kelas || r.kelas === kelas) && r.materi_diajarkan);
       let lastTopic = match ? String(match.materi_diajarkan) : '';
       if (!lastTopic && root.localStorage) {
-        lastTopic = root.localStorage.getItem(`mdta_last_materi_${kelas || 'all'}`) || root.localStorage.getItem('mdta_last_materi_all') || '';
+        lastTopic = root.localStorage.getItem(`tpa_last_materi_${kelas || 'all'}`) || root.localStorage.getItem('tpa_last_materi_all') || '';
       }
       const materiInp = document.getElementById('guru-absen-materi');
       if (!lastTopic) {
@@ -2481,8 +2481,8 @@ function bindGuruAbsenAndProfilEvents() {
         const saved = (res && res.data) || res || {};
         if (saved.sync_ts !== undefined) recordGuruSyncTs(saved.sync_ts);
         if (materi && root.localStorage) {
-          root.localStorage.setItem(`mdta_last_materi_${kelas}`, materi);
-          root.localStorage.setItem('mdta_last_materi_all', materi);
+          root.localStorage.setItem(`tpa_last_materi_${kelas}`, materi);
+          root.localStorage.setItem('tpa_last_materi_all', materi);
         }
         pendingAbsenFotoDataUrl = '';
         if (absenFotoInput) absenFotoInput.value = '';
@@ -2600,7 +2600,7 @@ function bindGuruAbsenAndProfilEvents() {
         UI.toast('Kata sandi berhasil diperbarui.', 'success');
       } catch (err) {
         if (root.localStorage && guruSession && guruSession.username) {
-          root.localStorage.setItem(`mdta_pwd_override_${guruSession.username}`, newPwd);
+          root.localStorage.setItem(`tpa_pwd_override_${guruSession.username}`, newPwd);
         }
         changePwdForm.reset();
         UI.toast('Kata sandi disimpan di perangkat ini (sinkronisasi server tertunda).', 'warn');

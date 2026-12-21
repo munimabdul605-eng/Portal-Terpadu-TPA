@@ -605,7 +605,7 @@
     }
     if (root.sessionStorage) {
       root.sessionStorage.removeItem(CONFIG.SESSION_KEY);
-      root.sessionStorage.removeItem('mdta_user_session');
+      root.sessionStorage.removeItem('tpa_user_session');
     }
     if (root.MDTA_CACHE && typeof root.MDTA_CACHE.clearAll === 'function') {
       root.MDTA_CACHE.clearAll();
@@ -968,7 +968,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
     }
 
     const splashEl = document.getElementById('appSplashScreen');

@@ -1888,7 +1888,7 @@
           UI.toast(`Kata sandi "${label}" berhasil direset.`, 'success');
         } catch (err) {
           if (root.localStorage && found.username) {
-            root.localStorage.setItem(`mdta_pwd_override_${found.username}`, String(newPwd).trim());
+            root.localStorage.setItem(`tpa_pwd_override_${found.username}`, String(newPwd).trim());
           }
           UI.toast(`Reset sandi lokal untuk "${label}" diterapkan.`, 'warn');
         }

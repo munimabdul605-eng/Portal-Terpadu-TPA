@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const QUEUE_KEY = 'mdta_offline_queue_v1';
+  const QUEUE_KEY = 'tpa_offline_queue_v1';
   const QUEUEABLE_ACTIONS = new Set(['savePresensi', 'saveAbsensiGuru', 'saveNilaiUAS', 'saveNilaiRaport']);
   let flushing = false;
 
