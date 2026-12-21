@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tpa-static-v20261221-04';
+const CACHE_NAME = 'tpa-static-v20261221-05';
 const BRANDING_CACHE = 'tpa-custom-branding-v1';
 const PRECACHE_URLS = [
   './',
@@ -20,9 +20,7 @@ const PRECACHE_URLS = [
   './js/guru.js',
   './js/motion-effects.js',
   './js/auth.js',
-  './assets/logo-mdta-asy-syifa.png',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
+  './LogoTpa.png',
   './libs/lucide.min.js',
   './libs/qrcode.min.js',
   './libs/html5-qrcode.min.js',
@@ -72,16 +70,14 @@ self.addEventListener('fetch', (event) => {
   const p = url.pathname || '';
   const isCustomBrandingAsset =
     p.endsWith('/manifest.json') ||
-    p.endsWith('/assets/icon-192.png') ||
-    p.endsWith('/assets/icon-512.png') ||
-    p.endsWith('/assets/logo-mdta-asy-syifa.png');
+    p.endsWith('/LogoTpa.png');
 
   if (isCustomBrandingAsset) {
     event.respondWith(
       caches.open(BRANDING_CACHE).then((bCache) =>
         bCache.match(req, { ignoreSearch: true }).then((customRes) => {
           if (customRes) return customRes;
-          if (p.includes('/assets/')) {
+          if (p.endsWith('/LogoTpa.png')) {
             return caches.open(CACHE_NAME).then((cache) =>
               cache.match(req, { ignoreSearch: true }).then((cached) => {
                 if (cached) return cached;

@@ -12,13 +12,13 @@
   "lang": "id",
   "icons": [
     {
-      "src": "LogoTpa.png?v=2",
+      "src": "./LogoTpa.png?v=20261221-logo3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "LogoTpa.png?v=2",
+      "src": "./LogoTpa.png?v=20261221-logo3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

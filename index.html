@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Portal Terpadu TPA — YAYASAN DARUL ULUM CANGKUANG</title>
   <meta name="description" content="Sistem Informasi dan Portal Terpadu TPA - YAYASAN DARUL ULUM CANGKUANG (NPSN: 70023603), Kp. Kekencehan, Ds. Cangkuang, Kec. Rancaekek, Kab. Bandung." />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./LogoTpa.png?v=20261221-logo3" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./LogoTpa.png?v=20261221-logo3" />
+  <link rel="manifest" href="./manifest.json?v=20261221-logo3" />
   <meta name="theme-color" content="#059669" />
   <meta name="color-scheme" content="light dark" />
 
@@ -52,8 +52,8 @@
 
   <script defer src="./js/config.js?v=20261221-pwa1"></script>
   <script defer src="./js/offline-queue.js?v=20261221-pwa1"></script>
-  <script defer src="./js/lembaga-settings.js?v=20261221-pwa1"></script>
-  <script defer src="./js/api.js?v=20261221-pwa1"></script>
+  <script defer src="./js/lembaga-settings.js?v=20261221-pwa2"></script>
+  <script defer src="./js/api.js?v=20261221-pwa2"></script>
   <script defer src="./js/export-utils.js?v=20261221-logo1"></script>
   <script defer src="./js/calculators.js?v=20261221-tpa2"></script>
   <script defer src="./js/admin.js?v=20261221-pwa1"></script>
@@ -62,16 +62,6 @@
   <script defer src="./js/auth.js?v=20261221-pwa1"></script>
 </head>
 <body>
-  <div id="appSplashScreen" class="app-splash-screen no-print" aria-hidden="true">
-    <div class="app-splash-inner">
-      <div class="app-splash-logo">
-        <img src="./assets/logo-mdta-asy-syifa.png" alt="Logo Portal Terpadu TPA" width="64" height="64" data-institution-logo="true" />
-      </div>
-      <h1 class="app-splash-title">Portal Terpadu TPA</h1>
-      <p class="app-splash-sub">YAYASAN DARUL ULUM CANGKUANG</p>
-      <div class="app-splash-bar"><div class="app-splash-bar-fill"></div></div>
-    </div>
-  </div>
   <script>
     (function () {
       try {
@@ -79,8 +69,6 @@
         if (!raw) return;
         var cfg = JSON.parse(raw);
         if (cfg && cfg.logo_data_url && /^(data:image\/|https?:\/\/)/i.test(cfg.logo_data_url)) {
-          var splashImg = document.querySelector('#appSplashScreen img');
-          if (splashImg) splashImg.src = cfg.logo_data_url;
           document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function (l) { l.href = cfg.logo_data_url; });
         }
       } catch (e) {}
@@ -95,10 +83,10 @@
          =================================================================== -->
     <aside id="app-nav-drawer" class="nav-drawer no-print" role="dialog" aria-modal="true" aria-label="Menu Navigasi Portal" data-lenis-prevent hidden>
       <div class="rail-brand-badge" aria-hidden="true" title="Portal Terpadu TPA — YAYASAN DARUL ULUM CANGKUANG">
-        <img src="./assets/logo-mdta-asy-syifa.png" alt="" width="30" height="30" data-institution-logo="true" />
+        <img src="./LogoTpa.png?v=20261221-logo3" alt="" width="30" height="30" data-institution-logo="true" />
       </div>
       <div class="drawer-brand-row">
-        <img src="./assets/logo-mdta-asy-syifa.png" alt="Logo Lembaga" width="28" height="28" class="drawer-brand-logo" data-institution-logo="true" />
+        <img src="./LogoTpa.png?v=20261221-logo3" alt="Logo Lembaga" width="28" height="28" class="drawer-brand-logo" data-institution-logo="true" />
         <span class="brand-title drawer-brand-title">Portal Terpadu TPA</span>
       </div>
       <div class="drawer-head">
@@ -233,7 +221,7 @@
             </button>
             <div class="header-logo-frame">
               <img
-                src="./assets/logo-mdta-asy-syifa.png"
+                src="./LogoTpa.png?v=20261221-logo3"
                 alt="Logo Portal Terpadu TPA"
                 width="375"
                 height="375"
@@ -289,7 +277,7 @@
 
         <div class="login-header">
           <img
-            src="./assets/logo-mdta-asy-syifa.png"
+            src="./LogoTpa.png?v=20261221-logo3"
             alt="Lambang Portal Terpadu TPA"
             width="375"
             height="375"
@@ -2383,7 +2371,7 @@
           <span class="field-label">Logo Lembaga</span>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-subsurface);">
             <div style="width:64px;height:64px;flex-shrink:0;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px;">
-              <img id="lembaga-logo-preview" src="./assets/logo-mdta-asy-syifa.png" alt="Preview Logo Lembaga" width="56" height="56" style="width:100%;height:100%;object-fit:contain;" />
+              <img id="lembaga-logo-preview" src="./LogoTpa.png?v=20261221-logo3" alt="Preview Logo Lembaga" width="56" height="56" style="width:100%;height:100%;object-fit:contain;" />
             </div>
             <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px;">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
