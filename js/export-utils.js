@@ -459,24 +459,303 @@
     });
   }
 
+  function parseDelimitedLine(line, sep) {
+    const out = [];
+    let cur = '';
+    let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQ = !inQ;
+        }
+      } else if (ch === sep && !inQ) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseDelimitedTextToMatrix(rawText) {
+    const clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
+    if (!clean) return [];
+    const lines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return [];
+    const sample = lines.slice(0, 20).join('\n');
+    const countOutsideQuotes = (ch) => {
+      let count = 0;
+      let inQ = false;
+      for (let i = 0; i < sample.length; i++) {
+        const c = sample[i];
+        if (c === '"') inQ = !inQ;
+        else if (!inQ && c === ch) count++;
+      }
+      return count;
+    };
+    const tabCount = countOutsideQuotes('\t');
+    const semiCount = countOutsideQuotes(';');
+    const pipeCount = countOutsideQuotes('|');
+    const commaCount = countOutsideQuotes(',');
+    let sep = ',';
+    if (tabCount >= 1 && tabCount >= commaCount && tabCount >= semiCount) sep = '\t';
+    else if (semiCount > commaCount && semiCount >= 1) sep = ';';
+    else if (pipeCount > commaCount && pipeCount >= 2) sep = '|';
+    return lines.map((l) => parseDelimitedLine(l, sep));
+  }
+
+  function extractPdfMatrixFromContent(content) {
+    const items = content && Array.isArray(content.items) ? content.items : [];
+    const rows = [];
+    items.forEach((it) => {
+      const txt = String(it.str || '').trim();
+      if (!txt) return;
+      const tr = it.transform || [1, 0, 0, 1, 0, 0];
+      const x = Number(tr[4]) || 0;
+      const y = Number(tr[5]) || 0;
+      const width = Number(it.width) || (txt.length * 4.5);
+      let bucket = rows.find((r) => Math.abs(r.y - y) <= 3.5);
+      if (!bucket) {
+        bucket = { y, cells: [] };
+        rows.push(bucket);
+      }
+      bucket.cells.push({ x, endX: x + width, str: txt });
+    });
+    rows.sort((a, b) => b.y - a.y);
+    return rows.map((r) => {
+      r.cells.sort((a, b) => a.x - b.x);
+      const cols = [];
+      let prevEndX = null;
+      r.cells.forEach((c) => {
+        if (prevEndX !== null && (c.x - prevEndX) < 7 && cols.length) {
+          cols[cols.length - 1] += ' ' + c.str;
+        } else {
+          cols.push(c.str);
+        }
+        prevEndX = Math.max(prevEndX === null ? c.endX : prevEndX, c.endX);
+      });
+      return cols;
+    });
+  }
+
+  function normalizeSantriJK(raw) {
+    const v = String(raw || '').trim().toLowerCase();
+    if (!v) return '';
+    if (/^(l|lk|laki|laki-laki|laki laki|putra|male|m)$/.test(v)) return 'L';
+    if (/^(p|pr|perempuan|putri|wanita|female|f)$/.test(v)) return 'P';
+    return String(raw || '').trim();
+  }
+
+  function normalizeSantriWA(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const digits = s.replace(/[^\d+]/g, '');
+    if (digits.length < 8) return s;
+    return digits;
+  }
+
+  function mapSantriMatrix(matrix, defaultKelas) {
+    if (!Array.isArray(matrix) || !matrix.length) return [];
+    const cleanRows = matrix
+      .filter((cols) => Array.isArray(cols) && cols.some((c) => String(c ?? '').trim() !== ''))
+      .map((cols) => cols.map((c) => String(c ?? '').trim()));
+    if (!cleanRows.length) return [];
+
+    const fallbackKelas = String(defaultKelas || '').trim();
+
+    let headerIdx = -1;
+    for (let i = 0; i < Math.min(20, cleanRows.length); i++) {
+      const nonEmpty = cleanRows[i].filter(Boolean);
+      const line = nonEmpty.join(' ').toLowerCase();
+      const hasNameHeader = /\b(nama_lengkap|nama\s+lengkap|nama\s+santri|nama\s+siswa|nama\s+peserta|nama)\b/.test(line);
+      const hasOtherCol = /\b(kelas|rombel|jk|l\/p|jenis_kelamin|jenis\s+kelamin|kelamin|alamat|wa|hp|telepon|nis|nisn|nik|ayah|ortu|wali)\b/.test(line);
+      if (hasNameHeader && (hasOtherCol || nonEmpty.length === 1)) {
+        headerIdx = i;
+        break;
+      }
+    }
+
+    const colIdx = {
+      nama: -1,
+      kelas: -1,
+      jk: -1,
+      alamat: -1,
+      wa: -1,
+      nis: -1,
+      nik: -1,
+      ayah: -1,
+      tempat_lahir: -1,
+      tanggal_lahir: -1,
+    };
+
+    if (headerIdx >= 0) {
+      cleanRows[headerIdx].forEach((h, idx) => {
+        const hl = h.toLowerCase().replace(/[_-]+/g, ' ').trim();
+        if (colIdx.nama < 0 && /(nama\s*(lengkap|santri|siswa|peserta\s*didik|murid)?|^nama$)/.test(hl) && !/(ayah|ibu|ortu|orang\s*tua|wali|guru|kepala)/.test(hl)) {
+          colIdx.nama = idx;
+        } else if (colIdx.kelas < 0 && /\b(kelas|rombel|tingkat|class)\b/.test(hl)) {
+          colIdx.kelas = idx;
+        } else if (colIdx.jk < 0 && /\b(jenis\s*kelamin|kelamin|jk|l\/p|gender)\b/.test(hl)) {
+          colIdx.jk = idx;
+        } else if (colIdx.alamat < 0 && /\b(alamat|domisili|kampung|kp|desa)\b/.test(hl)) {
+          colIdx.alamat = idx;
+        } else if (colIdx.wa < 0 && /\b(wa|whatsapp|no\s*wa|hp|no\s*hp|telp|telepon|kontak)\b/.test(hl)) {
+          colIdx.wa = idx;
+        } else if (colIdx.nis < 0 && /\b(nis|nisn|nipd|no\s*induk)\b/.test(hl)) {
+          colIdx.nis = idx;
+        } else if (colIdx.nik < 0 && /\b(nik|no\s*nik)\b/.test(hl)) {
+          colIdx.nik = idx;
+        } else if (colIdx.ayah < 0 && /(ayah|orang\s*tua|ortu|wali)/.test(hl) && !/(wa|hp|telp|telepon|no\s*wa|no\s*hp)/.test(hl)) {
+          colIdx.ayah = idx;
+        } else if (colIdx.tempat_lahir < 0 && /(tempat\s*lahir|tmp\s*lahir)/.test(hl)) {
+          colIdx.tempat_lahir = idx;
+        } else if (colIdx.tanggal_lahir < 0 && /(tanggal\s*lahir|tgl\s*lahir)/.test(hl)) {
+          colIdx.tanggal_lahir = idx;
+        }
+      });
+    }
+
+    const startIdx = headerIdx >= 0 ? headerIdx + 1 : 0;
+    const noiseRowRe = /^(jumlah|total|rata-rata|keterangan|catatan|mengetahui|kepala|wali\s*kelas|bendahara|dicetak|halaman\s+\d|yayasan|npsn|daftar\s+(santri|siswa|peserta))\b/i;
+    const headerRepeatRe = /^(no\.?|nama|nama_lengkap|nama\s+lengkap|nama\s+santri|kelas|jk|l\/p|jenis_kelamin|nis|nisn|nik)$/i;
+
+    const results = [];
+    for (let i = startIdx; i < cleanRows.length; i++) {
+      const cols = cleanRows[i];
+      const joinedText = cols.join(' ').trim();
+      if (!joinedText || noiseRowRe.test(joinedText)) continue;
+
+      let nama = '';
+      let kelas = '';
+      let jk = '';
+      let alamat = '';
+      let wa = '';
+      let nis = '';
+      let nik = '';
+      let ayah = '';
+      let tempatLahir = '';
+      let tanggalLahir = '';
+
+      if (headerIdx >= 0 && colIdx.nama >= 0) {
+        nama = cols[colIdx.nama] || '';
+        kelas = colIdx.kelas >= 0 ? (cols[colIdx.kelas] || '') : '';
+        jk = colIdx.jk >= 0 ? (cols[colIdx.jk] || '') : '';
+        alamat = colIdx.alamat >= 0 ? (cols[colIdx.alamat] || '') : '';
+        wa = colIdx.wa >= 0 ? (cols[colIdx.wa] || '') : '';
+        nis = colIdx.nis >= 0 ? (cols[colIdx.nis] || '') : '';
+        nik = colIdx.nik >= 0 ? (cols[colIdx.nik] || '') : '';
+        ayah = colIdx.ayah >= 0 ? (cols[colIdx.ayah] || '') : '';
+        tempatLahir = colIdx.tempat_lahir >= 0 ? (cols[colIdx.tempat_lahir] || '') : '';
+        tanggalLahir = colIdx.tanggal_lahir >= 0 ? (cols[colIdx.tanggal_lahir] || '') : '';
+      } else {
+        // Headerless mode: handle optional leading row number (e.g., "1", "2.")
+        const offset = /^\d{1,4}\.?$/.test(cols[0] || '') && cols.length >= 2 ? 1 : 0;
+        const c = cols.slice(offset);
+        if (c.length === 1) {
+          nama = c[0];
+        } else {
+          nama = c[0] || '';
+          if (c.length >= 2 && /^(l|p|lk|pr|laki-laki|perempuan)$/i.test(c[1])) {
+            jk = c[1];
+            alamat = c[2] || '';
+            wa = c[3] || '';
+          } else {
+            kelas = c[1] || '';
+            jk = c[2] || '';
+            alamat = c[3] || '';
+            wa = c[4] || '';
+            nis = c[5] || '';
+            ayah = c[6] || '';
+          }
+        }
+        // Fallback smart detection for WA / NIS / JK if misplaced
+        if (!wa) {
+          const waHit = c.find((v) => /^(08|628|\+628)\d{7,13}$/.test(String(v).replace(/[\s\-().]/g, '')));
+          if (waHit) wa = waHit;
+        }
+        if (!jk) {
+          const jkHit = c.find((v) => /^(l|p|lk|pr|laki-laki|perempuan)$/i.test(String(v).trim()));
+          if (jkHit) jk = jkHit;
+        }
+      }
+
+      nama = String(nama || '').replace(/^\d{1,4}\.\s*/, '').trim();
+      if (!nama || nama.length < 2 || /^\d+$/.test(nama) || headerRepeatRe.test(nama)) continue;
+
+      const item = {
+        nama_lengkap: nama,
+        kelas: String(kelas || fallbackKelas || '').trim(),
+        jenis_kelamin: normalizeSantriJK(jk),
+        alamat: String(alamat || '').trim(),
+        no_wa_ortu: normalizeSantriWA(wa),
+      };
+      if (nis) item.nis = String(nis).trim();
+      if (nik) item.nik = String(nik).trim();
+      if (ayah) item.nama_ayah_kandung = String(ayah).trim();
+      if (tempatLahir) item.tempat_lahir = String(tempatLahir).trim();
+      if (tanggalLahir) item.tanggal_lahir = String(tanggalLahir).trim();
+      results.push(item);
+    }
+
+    return results;
+  }
+
   async function parseMultiFormatFile(file) {
     if (!file) throw new Error('Pilih file terlebih dahulu.');
     const name = String(file.name || '').toLowerCase();
     const mime = String(file.type || '').toLowerCase();
 
-    if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+    if (
+      /\.(xlsx|xls|xlsm|xlsb|ods)$/i.test(name) ||
+      /spreadsheet|excel|officedocument\.spreadsheetml|opendocument\.spreadsheet/i.test(mime)
+    ) {
       if (!root.XLSX) throw new Error('Library Excel (SheetJS) belum termuat.');
       const buf = await file.arrayBuffer();
-      const wb = root.XLSX.read(buf, { type: 'array' });
-      const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = root.XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-      const csvText = rows.map((r) => r.map(csvCell).join(',')).join('\n');
-      return { kind: 'table', text: csvText, rows, needsAiFallback: false };
+      const wb = root.XLSX.read(new Uint8Array(buf), { type: 'array' });
+      let pickedRows = [];
+      let pickedSheet = wb.SheetNames[0] || '';
+      for (let i = 0; i < wb.SheetNames.length; i++) {
+        const sName = wb.SheetNames[i];
+        const ws = wb.Sheets[sName];
+        const candidate = root.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: false });
+        if (
+          Array.isArray(candidate) &&
+          candidate.some((r) => Array.isArray(r) && r.some((c) => String(c ?? '').trim() !== ''))
+        ) {
+          pickedRows = candidate;
+          pickedSheet = sName;
+          break;
+        }
+      }
+      const csvText = pickedRows.map((r) => r.map(csvCell).join(',')).join('\n');
+      return {
+        kind: 'table',
+        mode: 'rows',
+        sheetName: pickedSheet,
+        matrix: pickedRows,
+        rows: pickedRows,
+        text: csvText,
+        needsAiFallback: false,
+      };
     }
 
-    if (name.endsWith('.csv') || mime.includes('csv') || mime.includes('text')) {
+    if (/\.(csv|tsv|txt)$/i.test(name) || mime.includes('csv') || mime.includes('tab-separated') || mime.startsWith('text/')) {
       const text = await file.text();
-      return { kind: 'csv', text, needsAiFallback: false };
+      const matrix = parseDelimitedTextToMatrix(text);
+      return {
+        kind: 'csv',
+        mode: 'rows',
+        matrix,
+        rows: matrix,
+        text,
+        needsAiFallback: false,
+      };
     }
 
     if (name.endsWith('.pdf') || mime === 'application/pdf') {
@@ -487,19 +766,27 @@
           }
           const buf = await file.arrayBuffer();
           const pdf = await root.pdfjsLib.getDocument({ data: buf }).promise;
-          const lines = [];
-          for (let p = 1; p <= Math.min(pdf.numPages, 10); p++) {
+          const allMatrix = [];
+          const maxPages = Math.min(pdf.numPages, 25);
+          for (let p = 1; p <= maxPages; p++) {
             const page = await pdf.getPage(p);
             const tc = await page.getTextContent();
-            const pageTxt = (tc.items || []).map((it) => it.str || '').join(' ').trim();
-            if (pageTxt) lines.push(pageTxt);
+            const pageMatrix = extractPdfMatrixFromContent(tc);
+            if (pageMatrix.length) allMatrix.push(...pageMatrix);
           }
-          const fullText = lines.join('\n').trim();
-          if (fullText.length >= 20) {
-            return { kind: 'pdf-text', text: fullText, needsAiFallback: false };
+          const fullText = allMatrix.map((r) => r.join(', ')).join('\n').trim();
+          if (allMatrix.length > 0 && fullText.length >= 10) {
+            return {
+              kind: 'pdf-text',
+              mode: 'rows',
+              matrix: allMatrix,
+              rows: allMatrix,
+              text: fullText,
+              needsAiFallback: false,
+            };
           }
         } catch (err) {
-          // fall through to AI fallback
+          // fall through to pdf-scan indicator
         }
       }
       const rawBuf = await file.arrayBuffer();
@@ -508,6 +795,9 @@
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return {
         kind: 'pdf-scan',
+        mode: 'scan',
+        matrix: [],
+        rows: [],
         text: '',
         base64Content: btoa(bin),
         mimeType: 'application/pdf',
@@ -520,6 +810,9 @@
       const comp = await compressImageFile(file, 1280, 0.8);
       return {
         kind: 'image',
+        mode: 'scan',
+        matrix: [],
+        rows: [],
         text: '',
         base64Content: comp.base64,
         mimeType: comp.mimeType,
@@ -528,7 +821,7 @@
       };
     }
 
-    throw new Error('Format file belum didukung. Gunakan .xlsx, .csv, .pdf, atau gambar.');
+    throw new Error('Format file belum didukung. Gunakan Excel (.xlsx/.xls), Google Sheets (.ods/.tsv/.csv), atau PDF teks (.pdf).');
   }
 
   function shareWhatsAppSummary(text) {
@@ -1112,6 +1405,9 @@
     printAllSantriQRCards,
     downloadSystemBackupJSON,
     compressImageFile,
+    parseDelimitedTextToMatrix,
+    extractPdfMatrixFromContent,
+    mapSantriMatrix,
     parseMultiFormatFile,
     shareWhatsAppSummary,
   };
