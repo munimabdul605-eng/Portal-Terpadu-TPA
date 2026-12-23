@@ -54,9 +54,9 @@
   <script defer src="./js/offline-queue.js?v=20261221-pwa1"></script>
   <script defer src="./js/lembaga-settings.js?v=20261221-pwa2"></script>
   <script defer src="./js/api.js?v=20261221-pwa2"></script>
-  <script defer src="./js/export-utils.js?v=20261221-logo1"></script>
+  <script defer src="./js/export-utils.js?v=20261223-impor1"></script>
   <script defer src="./js/calculators.js?v=20261221-tpa2"></script>
-  <script defer src="./js/admin.js?v=20261221-pwa1"></script>
+  <script defer src="./js/admin.js?v=20261223-impor1"></script>
   <script defer src="./js/guru.js?v=20261221-pwa1"></script>
   <script defer src="./js/motion-effects.js?v=20261219-01"></script>
   <script defer src="./js/auth.js?v=20261221-pwa1"></script>
@@ -746,9 +746,9 @@
                 <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
                 <span>Ekspor CSV</span>
               </button>
-              <button id="btn-open-import-santri-csv" type="button" class="btn btn-secondary btn-sm" aria-label="Impor Massal CSV Santri" title="Impor Massal CSV Santri">
+              <button id="btn-open-import-santri-csv" type="button" class="btn btn-secondary btn-sm" aria-label="Impor Data Santri (Excel, Sheet, CSV, PDF)" title="Impor Data Santri (Excel, Sheet, CSV, PDF)">
                 <i data-lucide="upload" aria-hidden="true"></i>
-                <span>Impor CSV</span>
+                <span>Impor Santri</span>
               </button>
               <button id="btn-print-all-santri-qr" type="button" class="btn btn-secondary btn-sm" aria-label="Cetak Semua Kartu QR Santri" title="Cetak Semua Kartu QR Santri">
                 <i data-lucide="qr-code" aria-hidden="true"></i>
@@ -2311,42 +2311,83 @@
   </div>
 
   <!-- ===================================================================
-       MODAL IMPOR MASSAL CSV SANTRI
+       MODAL IMPOR DATA SANTRI (EXCEL, GOOGLE SHEETS, CSV, PDF)
        =================================================================== -->
   <div id="modal-import-santri-csv" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-santri-csv-title" hidden>
-    <div class="modal-panel">
+    <div class="modal-panel" style="max-width:540px;">
       <div class="modal-header">
         <div>
           <span class="eyebrow-label">Impor Massal Data Santri</span>
-          <h2 id="import-santri-csv-title" class="heading-md">Impor Santri dari CSV</h2>
+          <h2 id="import-santri-csv-title" class="heading-md">Impor Data Santri</h2>
+          <p class="text-muted" style="margin:4px 0 0;font-size:0.78rem;">Mendukung Excel (.xlsx/.xls), Google Sheets (.ods/.tsv/.csv), &amp; PDF Teks (.pdf)</p>
         </div>
-        <button id="btn-close-import-santri-csv" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal impor CSV">
+        <button id="btn-close-import-santri-csv" type="button" class="btn btn-secondary btn-icon" aria-label="Tutup modal impor santri">
           <i data-lucide="x" aria-hidden="true"></i>
         </button>
       </div>
-      <div class="modal-body stack-gap">
-        <div class="toolbar-actions" style="justify-content:space-between;">
-          <span class="text-muted" style="font-size:0.78rem;">Mendukung Excel (.xlsx), CSV (.csv), dan PDF teks (.pdf).</span>
+      <div class="modal-body stack-gap" style="gap:14px;">
+        <div class="field-group" style="margin:0;">
+          <label class="field-label" for="import-santri-target-kelas">Kelas Tujuan (Default)</label>
+          <select id="import-santri-target-kelas" class="select-control">
+            <option value="">Ikuti kolom Kelas di file (jika ada)</option>
+          </select>
+          <span class="text-muted" style="font-size:0.74rem;margin-top:4px;">Otomatis dipakai jika file atau teks tempelan tidak memiliki kolom Kelas.</span>
+        </div>
+
+        <label id="import-santri-dropzone" for="import-santri-csv-file" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px 16px;border:2px dashed var(--border-subtle, #cbd5e1);border-radius:16px;background:var(--bg-subsurface, rgba(148,163,184,0.08));cursor:pointer;text-align:center;transition:border-color 0.18s ease, background 0.18s ease;">
+          <input id="import-santri-csv-file" type="file" accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.tsv,.txt,.pdf,text/csv,text/tab-separated-values,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;" />
+          <span style="width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg-surface, #ffffff);border:1px solid var(--border-subtle, #e2e8f0);color:var(--accent-primary, #0f766e);">
+            <i data-lucide="file-up" aria-hidden="true"></i>
+          </span>
+          <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">Pilih File Excel / Sheet / CSV / PDF</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">Atau seret &amp; lepas file ke kotak ini</div>
+          <div id="import-santri-file-name" style="font-size:0.76rem;font-weight:600;color:var(--accent-primary, #0f766e);margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Belum ada file dipilih</div>
+        </label>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid var(--border-subtle, #e2e8f0);background:var(--bg-subsurface, rgba(148,163,184,0.06));">
+          <div style="font-size:0.76rem;color:var(--text-muted);line-height:1.4;flex:1;min-width:170px;">
+            Butuh contoh kolom lengkap? Unduh template Excel resmi (7 kolom).
+          </div>
           <button id="btn-download-template-santri" type="button" class="btn btn-secondary btn-sm">
             <i data-lucide="download" aria-hidden="true"></i>
-            <span>Unduh Template Excel (.xlsx)</span>
+            <span>Template Excel</span>
           </button>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="import-santri-csv-file">Pilih File (.xlsx, .csv, .pdf)</label>
-          <input id="import-santri-csv-file" type="file" accept=".xlsx,.xls,.csv,.pdf,text/csv,application/pdf" class="input-control" />
+
+        <div id="import-santri-preview-box" style="padding:10px 12px;border-radius:12px;border:1px solid var(--border-subtle, #e2e8f0);background:var(--bg-surface, transparent);">
+          <p id="import-santri-csv-preview" class="text-muted" style="margin:0;font-size:0.8rem;line-height:1.45;">Pilih file atau tempel data dari Excel / Google Sheets. Token QR dibuat otomatis.</p>
+          <div id="import-santri-preview-table-wrap" hidden style="margin-top:10px;overflow-x:auto;border-radius:10px;border:1px solid var(--border-subtle, #e2e8f0);">
+            <table style="width:100%;border-collapse:collapse;font-size:0.74rem;text-align:left;">
+              <thead>
+                <tr style="background:var(--bg-subsurface, rgba(148,163,184,0.12));border-bottom:1px solid var(--border-subtle, #e2e8f0);">
+                  <th style="padding:6px 8px;font-weight:700;">#</th>
+                  <th style="padding:6px 8px;font-weight:700;">Nama Santri</th>
+                  <th style="padding:6px 8px;font-weight:700;">Kelas</th>
+                  <th style="padding:6px 8px;font-weight:700;">JK</th>
+                  <th style="padding:6px 8px;font-weight:700;">NIS / WA</th>
+                </tr>
+              </thead>
+              <tbody id="import-santri-preview-tbody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="import-santri-csv-text">Atau Tempel Data CSV (Kolom: nama_lengkap, kelas, jenis_kelamin, alamat, no_wa_ortu)</label>
-          <textarea id="import-santri-csv-text" rows="7" class="input-control" placeholder="nama_lengkap,kelas,jenis_kelamin,alamat,no_wa_ortu&#10;Ahmad Fauzi,Diniyyah 1,L,Kp. Kekencehan RT 03/01,081234567890&#10;Siti Aisyah,Diniyyah 1,P,Ds. Cangkuang RT 02/01,081298765432"></textarea>
-        </div>
-        <p id="import-santri-csv-preview" class="text-muted" style="margin:0;font-size:0.8rem;">Siap membaca baris CSV. Token QR dibuat otomatis.</p>
+
+        <details id="import-santri-paste-details" style="border:1px solid var(--border-subtle, #e2e8f0);border-radius:12px;padding:10px 12px;background:var(--bg-subsurface, rgba(148,163,184,0.05));">
+          <summary style="cursor:pointer;font-size:0.8rem;font-weight:700;color:var(--text-primary);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>Atau Tempel Data dari Google Sheets / Excel / CSV (Opsional)</span>
+            <span class="text-muted" style="font-size:0.72rem;font-weight:500;">Buka / Tutup</span>
+          </summary>
+          <div class="field-group" style="margin:10px 0 0;">
+            <label class="field-label" for="import-santri-csv-text" style="font-size:0.75rem;">Salin baris tabel dari Google Sheets, Excel, atau teks CSV lalu tempel di sini</label>
+            <textarea id="import-santri-csv-text" rows="5" class="input-control" placeholder="nama_lengkap,kelas,jenis_kelamin,alamat,no_wa_ortu,nis,nama_ayah_kandung&#10;Ahmad Fauzi,Diniyyah 1,L,Kp. Kekencehan RT 03/01,081234567890,2026001,Bpk. Hendra"></textarea>
+          </div>
+        </details>
       </div>
       <div class="modal-footer">
         <button id="btn-cancel-import-santri-csv" type="button" class="btn btn-secondary">Batal</button>
         <button id="btn-submit-import-santri-csv" type="button" class="btn btn-primary">
           <i data-lucide="upload" aria-hidden="true"></i>
-          <span>Impor Santri</span>
+          <span>Proses &amp; Impor Santri</span>
         </button>
       </div>
     </div>
