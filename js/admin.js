@@ -4229,6 +4229,13 @@
     populateClassSelect(modalSantriKelas, officialNames, { defaultToFirst: true });
     populateClassSelect(bulkTargetSelect, officialNames, { defaultToFirst: true });
     populateClassSelect(moveTargetSelect, officialNames, { defaultToFirst: true });
+    const importTargetSelect = document.getElementById('import-santri-target-kelas');
+    if (importTargetSelect) {
+      populateClassSelect(importTargetSelect, officialNames, {
+        firstLabel: 'Ikuti kolom Kelas di file (jika ada)',
+        firstValue: '',
+      });
+    }
   }
 
   function updateBulkSantriBar(visibleSantriList) {
@@ -4940,86 +4947,179 @@
     const submitImportCsvBtn = document.getElementById('btn-submit-import-santri-csv');
     const closeSantriBtn = document.getElementById('btn-close-santri-modal');
 
-    const parseSantriCsvText = (rawText) => {
-      const clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
-      if (!clean) return [];
-      const lines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      if (lines.length === 0) return [];
-      const firstLine = lines[0];
-      const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
-      const splitLine = (line) => {
-        const cols = [];
-        let cur = '';
-        let inQ = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQ && line[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else {
-              inQ = !inQ;
-            }
-          } else if (ch === delim && !inQ) {
-            cols.push(cur.trim());
-            cur = '';
-          } else {
-            cur += ch;
-          }
-        }
-        cols.push(cur.trim());
-        return cols;
-      };
+    const importTargetKelasEl = document.getElementById('import-santri-target-kelas');
+    const importDropzoneEl = document.getElementById('import-santri-dropzone');
+    const importFileNameEl = document.getElementById('import-santri-file-name');
+    const importPreviewTableWrap = document.getElementById('import-santri-preview-table-wrap');
+    const importPreviewTbody = document.getElementById('import-santri-preview-tbody');
+    const importPasteDetails = document.getElementById('import-santri-paste-details');
 
-      const rows = lines.map(splitLine);
-      const firstColsLow = rows[0].map((c) => c.toLowerCase());
-      const hasHeader = firstColsLow.some((c) => c.includes('nama') || c === 'kelas' || c === 'jk' || c === 'jenis_kelamin');
-      let dataRows = rows;
-      let colIdx = { nama: 0, kelas: 1, jk: 2, alamat: 3, wa: 4 };
-      if (hasHeader) {
-        dataRows = rows.slice(1);
-        const findCol = (preds, fallback) => {
-          const idx = firstColsLow.findIndex((c) => preds.some((p) => c.includes(p)));
-          return idx >= 0 ? idx : fallback;
-        };
-        colIdx = {
-          nama: findCol(['nama_lengkap', 'nama santri', 'nama'], 0),
-          kelas: findCol(['kelas'], 1),
-          jk: findCol(['jenis_kelamin', 'jk', 'kelamin'], 2),
-          alamat: findCol(['alamat'], 3),
-          wa: findCol(['wa', 'hp', 'telepon'], 4),
-        };
-      }
-      return dataRows
-        .map((cols) => ({
-          nama_lengkap: String(cols[colIdx.nama] || '').trim(),
-          kelas: String(cols[colIdx.kelas] || localState.santriKelasFilter || '').trim(),
-          jenis_kelamin: String(cols[colIdx.jk] || '').trim(),
-          alamat: String(cols[colIdx.alamat] || '').trim(),
-          no_wa_ortu: String(cols[colIdx.wa] || '').trim(),
-        }))
-        .filter((r) => Boolean(r.nama_lengkap));
+    let importSourceMatrix = [];
+    let pendingImportSantriRows = [];
+    let importSourceLabel = '';
+
+    const getImportDefaultKelas = () => {
+      if (importTargetKelasEl && importTargetKelasEl.value) return String(importTargetKelasEl.value).trim();
+      return String(localState.santriKelasFilter || '').trim();
     };
 
-    const updateImportPreview = () => {
-      if (!importCsvPreviewEl || !importCsvTextEl) return;
-      const parsed = parseSantriCsvText(importCsvTextEl.value);
-      importCsvPreviewEl.textContent = parsed.length > 0
-        ? `Terdeteksi ${parsed.length} santri siap diimpor (Token QR dibuat otomatis).`
-        : 'Siap membaca baris CSV. Token QR dibuat otomatis.';
+    const parseSantriMatrixFallback = (matrix, defaultKelas) => {
+      if (root.MDTA_EXPORT && typeof root.MDTA_EXPORT.mapSantriMatrix === 'function') {
+        return root.MDTA_EXPORT.mapSantriMatrix(matrix, defaultKelas);
+      }
+      return [];
+    };
+
+    const parseSantriCsvText = (rawText) => {
+      const matrix =
+        root.MDTA_EXPORT && typeof root.MDTA_EXPORT.parseDelimitedTextToMatrix === 'function'
+          ? root.MDTA_EXPORT.parseDelimitedTextToMatrix(rawText)
+          : [];
+      return parseSantriMatrixFallback(matrix, getImportDefaultKelas());
+    };
+
+    const renderImportPreview = (customMessage, isWarning) => {
+      if (importCsvPreviewEl) {
+        importCsvPreviewEl.style.color = isWarning ? 'var(--status-danger, #dc2626)' : '';
+        if (customMessage) {
+          importCsvPreviewEl.textContent = customMessage;
+        } else if (pendingImportSantriRows.length > 0) {
+          const srcNote = importSourceLabel ? ` dari ${importSourceLabel}` : '';
+          importCsvPreviewEl.textContent = `Terdeteksi ${pendingImportSantriRows.length} santri${srcNote} siap diimpor (Token QR dibuat otomatis).`;
+        } else {
+          importCsvPreviewEl.textContent = 'Pilih file atau tempel data dari Excel / Google Sheets. Token QR dibuat otomatis.';
+        }
+      }
+
+      if (importPreviewTableWrap && importPreviewTbody) {
+        if (pendingImportSantriRows.length === 0) {
+          importPreviewTableWrap.hidden = true;
+          importPreviewTbody.innerHTML = '';
+        } else {
+          const sample = pendingImportSantriRows.slice(0, 5);
+          const rowsHtml = sample
+            .map((r, idx) => {
+              const extra = [r.nis, r.no_wa_ortu].filter(Boolean).join(' · ') || '-';
+              return `<tr style="border-bottom:1px solid var(--border-subtle, #e2e8f0);">
+                <td style="padding:6px 8px;color:var(--text-muted);">${idx + 1}</td>
+                <td style="padding:6px 8px;font-weight:600;">${UI.esc(r.nama_lengkap)}</td>
+                <td style="padding:6px 8px;">${UI.esc(r.kelas || '-')}</td>
+                <td style="padding:6px 8px;">${UI.esc(r.jenis_kelamin || '-')}</td>
+                <td style="padding:6px 8px;color:var(--text-muted);">${UI.esc(extra)}</td>
+              </tr>`;
+            })
+            .join('');
+          const moreRow =
+            pendingImportSantriRows.length > 5
+              ? `<tr><td colspan="5" style="padding:6px 8px;text-align:center;color:var(--text-muted);font-style:italic;">+ ${pendingImportSantriRows.length - 5} santri lainnya...</td></tr>`
+              : '';
+          importPreviewTbody.innerHTML = rowsHtml + moreRow;
+          importPreviewTableWrap.hidden = false;
+        }
+      }
+    };
+
+    const recomputeImportRows = () => {
+      const defKelas = getImportDefaultKelas();
+      if (importSourceMatrix.length > 0) {
+        pendingImportSantriRows = parseSantriMatrixFallback(importSourceMatrix, defKelas);
+      } else if (importCsvTextEl && importCsvTextEl.value.trim()) {
+        pendingImportSantriRows = parseSantriCsvText(importCsvTextEl.value);
+      } else {
+        pendingImportSantriRows = [];
+      }
+      renderImportPreview();
+    };
+
+    const resetImportModalState = () => {
+      importSourceMatrix = [];
+      pendingImportSantriRows = [];
+      importSourceLabel = '';
+      if (importCsvFileEl) importCsvFileEl.value = '';
+      if (importCsvTextEl) importCsvTextEl.value = '';
+      if (importFileNameEl) importFileNameEl.textContent = 'Belum ada file dipilih';
+      if (importPasteDetails) importPasteDetails.open = false;
+      if (importTargetKelasEl) {
+        const officialNames = getOfficialClassNames(false);
+        populateClassSelect(importTargetKelasEl, officialNames, {
+          firstLabel: 'Ikuti kolom Kelas di file (jika ada)',
+          firstValue: '',
+        });
+        if (localState.santriKelasFilter && officialNames.includes(localState.santriKelasFilter)) {
+          importTargetKelasEl.value = localState.santriKelasFilter;
+          if (typeof UI.syncCustomSelect === 'function') UI.syncCustomSelect(importTargetKelasEl);
+        }
+      }
+      renderImportPreview();
+    };
+
+    const handleImportFileSelection = async (file) => {
+      if (!file) return;
+      const sizeKb = Math.max(1, Math.round((file.size || 0) / 1024));
+      if (importFileNameEl) importFileNameEl.textContent = `${file.name} (${sizeKb} KB)`;
+      renderImportPreview('Membaca file, mohon tunggu...', false);
+      try {
+        if (!root.MDTA_EXPORT || typeof root.MDTA_EXPORT.parseMultiFormatFile !== 'function') {
+          throw new Error('Modul pembaca file belum siap. Muat ulang halaman lalu coba lagi.');
+        }
+        const parsed = await root.MDTA_EXPORT.parseMultiFormatFile(file);
+        if (parsed && parsed.needsAiFallback) {
+          importSourceMatrix = [];
+          pendingImportSantriRows = [];
+          importSourceLabel = '';
+          const msg =
+            parsed.kind === 'pdf-scan'
+              ? 'PDF ini berupa hasil scan gambar tanpa teks. Silakan ekspor ke Excel/Google Sheets/CSV atau gunakan PDF berbasis teks.'
+              : 'Format gambar/scan belum didukung pada impor santri offline. Gunakan Excel (.xlsx), Google Sheets (.ods/.csv), atau PDF teks.';
+          renderImportPreview(msg, true);
+          UI.toast(msg, 'warn');
+          return;
+        }
+        const matrix =
+          Array.isArray(parsed && parsed.matrix) && parsed.matrix.length > 0
+            ? parsed.matrix
+            : root.MDTA_EXPORT.parseDelimitedTextToMatrix((parsed && parsed.text) || '');
+        importSourceMatrix = matrix;
+        importSourceLabel = file.name;
+        if (importCsvTextEl) importCsvTextEl.value = '';
+        pendingImportSantriRows = parseSantriMatrixFallback(matrix, getImportDefaultKelas());
+        if (pendingImportSantriRows.length === 0) {
+          renderImportPreview('File terbaca, tetapi tidak ditemukan baris data santri. Pastikan ada kolom Nama Santri.', true);
+          UI.toast('Tidak ada baris data santri yang terbaca dari file tersebut.', 'warn');
+        } else {
+          renderImportPreview();
+          UI.toast(`${pendingImportSantriRows.length} santri terbaca dari ${file.name}.`, 'success');
+        }
+      } catch (err) {
+        importSourceMatrix = [];
+        pendingImportSantriRows = [];
+        importSourceLabel = '';
+        const errMsg = (err && err.message) || 'Gagal membaca file.';
+        renderImportPreview(errMsg, true);
+        UI.toast(errMsg, 'error');
+      }
     };
 
     if (openImportCsvBtn) {
       openImportCsvBtn.addEventListener('click', () => {
-        if (importCsvFileEl) importCsvFileEl.value = '';
-        if (importCsvTextEl) importCsvTextEl.value = '';
-        updateImportPreview();
+        resetImportModalState();
         UI.openModal('modal-import-santri-csv');
       });
     }
     if (closeImportCsvBtn) closeImportCsvBtn.addEventListener('click', () => UI.closeModal('modal-import-santri-csv'));
     if (cancelImportCsvBtn) cancelImportCsvBtn.addEventListener('click', () => UI.closeModal('modal-import-santri-csv'));
-    if (importCsvTextEl) importCsvTextEl.addEventListener('input', updateImportPreview);
+
+    if (importTargetKelasEl) {
+      importTargetKelasEl.addEventListener('change', recomputeImportRows);
+    }
+    if (importCsvTextEl) {
+      importCsvTextEl.addEventListener('input', () => {
+        importSourceMatrix = [];
+        importSourceLabel = 'teks tempelan';
+        recomputeImportRows();
+      });
+    }
+
     const dlTemplateSantriBtn = document.getElementById('btn-download-template-santri');
     if (dlTemplateSantriBtn) {
       dlTemplateSantriBtn.addEventListener('click', () => {
@@ -5029,59 +5129,54 @@
         }
       });
     }
+
     if (importCsvFileEl) {
       importCsvFileEl.addEventListener('change', async (e) => {
         const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        if (root.MDTA_EXPORT && typeof root.MDTA_EXPORT.parseMultiFormatFile === 'function') {
-          try {
-            const parsed = await root.MDTA_EXPORT.parseMultiFormatFile(f);
-            if (parsed && parsed.mode === 'rows' && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
-              const csvLines = parsed.rows.map((r) => {
-                const nama = r.nama || r.nama_lengkap || r['nama lengkap'] || Object.values(r)[0] || '';
-                const kelas = r.kelas || '';
-                const jk = r.jk || r.jenis_kelamin || '';
-                const alamat = r.alamat || '';
-                const wa = r.wa || r.no_wa_ortu || r['no wa ortu'] || '';
-                return [nama, kelas, jk, alamat, wa].join(', ');
-              }).filter(Boolean);
-              if (importCsvTextEl) importCsvTextEl.value = csvLines.join('\n');
-              updateImportPreview();
-              return;
-            } else if (parsed && parsed.mode === 'text' && parsed.text) {
-              if (importCsvTextEl) importCsvTextEl.value = parsed.text;
-              updateImportPreview();
-              return;
-            }
-          } catch (_err) {
-            // fallback ke FileReader
-          }
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (importCsvTextEl) importCsvTextEl.value = String(reader.result || '');
-          updateImportPreview();
-        };
-        reader.readAsText(f, 'UTF-8');
+        if (f) await handleImportFileSelection(f);
       });
     }
+
+    if (importDropzoneEl) {
+      ['dragenter', 'dragover'].forEach((evName) => {
+        importDropzoneEl.addEventListener(evName, (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          importDropzoneEl.style.borderColor = 'var(--accent-primary, #0f766e)';
+        });
+      });
+      ['dragleave', 'drop'].forEach((evName) => {
+        importDropzoneEl.addEventListener(evName, (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          importDropzoneEl.style.borderColor = 'var(--border-subtle, #cbd5e1)';
+        });
+      });
+      importDropzoneEl.addEventListener('drop', async (ev) => {
+        const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) await handleImportFileSelection(f);
+      });
+    }
+
     if (submitImportCsvBtn) {
       submitImportCsvBtn.addEventListener('click', async () => {
-        const parsed = parseSantriCsvText(importCsvTextEl ? importCsvTextEl.value : '');
-        if (parsed.length === 0) {
-          UI.toast('Isi atau pilih file CSV dengan minimal 1 baris data santri.', 'warn');
+        if (pendingImportSantriRows.length === 0) {
+          recomputeImportRows();
+        }
+        if (pendingImportSantriRows.length === 0) {
+          UI.toast('Pilih file (Excel/Sheet/CSV/PDF) atau tempel minimal 1 baris data santri terlebih dahulu.', 'warn');
           return;
         }
         UI.setButtonLoading(submitImportCsvBtn, true, 'Mengimpor...');
         try {
-          const res = await API.saveSantriBatch(parsed);
+          const res = await API.saveSantriBatch(pendingImportSantriRows);
           const d = res.data || res || {};
           UI.closeModal('modal-import-santri-csv');
           if (typeof API.clearResponseCache === 'function') API.clearResponseCache();
           await loadSantri(false, { force: true });
-          UI.toast(`${d.importedCount || parsed.length} santri berhasil diimpor beserta QR token.`, 'success');
+          UI.toast(`${d.importedCount || pendingImportSantriRows.length} santri berhasil diimpor beserta QR token.`, 'success');
         } catch (err) {
-          UI.toast(err.message, 'error');
+          UI.toast((err && err.message) || 'Gagal mengimpor data santri.', 'error');
         } finally {
           UI.setButtonLoading(submitImportCsvBtn, false);
         }
