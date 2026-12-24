@@ -930,7 +930,8 @@
     initNavDrawer();
     initArsipModal();
     initLoginAndLogout();
-    checkBackendHealth();
+    const apiBanner = document.getElementById('api-status-banner');
+    if (apiBanner) apiBanner.hidden = true;
 
     const footerYear = document.getElementById('footer-year');
     if (footerYear) {
