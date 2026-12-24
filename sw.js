@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tpa-static-v20261221-05';
+const CACHE_NAME = 'tpa-static-v20261224-01';
 const BRANDING_CACHE = 'tpa-custom-branding-v1';
 const PRECACHE_URLS = [
   './',
@@ -57,10 +57,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   const isApi = url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com') || url.searchParams.has('action');
 
-  if (isApi) {
-    event.respondWith(
-      fetch(req).catch(() => caches.open(CACHE_NAME).then((cache) => cache.match(req)))
-    );
+  if (isApi || url.origin !== self.location.origin) {
     return;
   }
 
