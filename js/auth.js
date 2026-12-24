@@ -650,12 +650,14 @@
 
     if (session) {
       const displayName = session.nama_lengkap || session.nama || session.username || 'Pengguna';
-      const firstName = String(displayName).trim().split(/\s+/)[0] || displayName;
+      const nameParts = String(displayName).trim().split(/\s+/).filter(Boolean);
+      const isTitleWord = /^(ustadz|ustadzah|ust\.?|bpk\.?|ibu|h\.?|hj\.?|kh\.?|dr\.?|kepala|admin)$/i.test(nameParts[0] || '');
+      const shortName = isTitleWord && nameParts.length >= 2 ? `${nameParts[0]} ${nameParts[1]}` : (nameParts[0] || displayName);
       const roleLabel = session.role === 'admin' ? 'Kepala Madrasah / Admin' : 'Guru Pengampu';
       const isAdmin = String(session.role || '').toLowerCase() === 'admin';
       const kelasList = API.parseKelasAmpu(session.kelas_ampu);
 
-      if (greetingTitle) greetingTitle.textContent = `Halo, ${firstName}`;
+      if (greetingTitle) greetingTitle.textContent = /^kepala\b/i.test(shortName) ? shortName : `Halo, ${shortName}`;
       if (quickQrBtn) quickQrBtn.hidden = isAdmin;
       if (chip) {
         chip.onclick = () => {
@@ -743,6 +745,10 @@
 
     const role = String(session.role || '').toLowerCase();
     updateHeaderAuthUI(session);
+    if (typeof UI.ensureLib === 'function') {
+      UI.ensureLib('jspdf').catch(() => {});
+      UI.ensureLib('qrcode').catch(() => {});
+    }
 
     if (role === 'admin') {
       if (root.MDTA_GURU && typeof root.MDTA_GURU.cleanup === 'function') {

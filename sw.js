@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tpa-static-v20261224-01';
+const CACHE_NAME = 'tpa-static-v20261225-01';
 const BRANDING_CACHE = 'tpa-custom-branding-v1';
 const PRECACHE_URLS = [
   './',
@@ -18,21 +18,9 @@ const PRECACHE_URLS = [
   './js/calculators.js',
   './js/admin.js',
   './js/guru.js',
-  './js/motion-effects.js',
   './js/auth.js',
   './LogoTpa.png',
   './libs/lucide.min.js',
-  './libs/qrcode.min.js',
-  './libs/html5-qrcode.min.js',
-  './libs/jspdf.umd.min.js',
-  './libs/jspdf.plugin.autotable.min.js',
-  './libs/xlsx.full.min.js',
-  './libs/pdf.min.js',
-  './libs/pdf.worker.min.js',
-  './libs/gsap.min.js',
-  './libs/ScrollTrigger.min.js',
-  './libs/lenis.min.js',
-  './libs/lenis.css',
   './libs/Poppins-Bold.ttf'
 ];
 
