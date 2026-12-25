@@ -3233,6 +3233,7 @@
     getLogSetoran: (params) => requestGet('getLogSetoran', params),
     getRekapKepsek: (tanggal, kelas) => requestGet('getRekapKepsek', { tanggal, kelas }),
     saveProgramCategories: (programs) => requestPost('saveProgramCategories', { data: { program_categories: programs } }),
+    resetRekapData: (params) => requestPost('resetRekapData', { data: params || {} }),
     getBootstrapData: (params) =>
       requestGet('getBootstrapData', params).then((res) => {
         const d = (res && res.data) || res;
