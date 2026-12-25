@@ -30,7 +30,7 @@
     SYNC_POLL_INTERVAL_MS: 30000,
     GURU_SYNC_POLL_INTERVAL_MS: 30000,
     HARI_OPTIONS: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
-    PROGRAM_CATEGORIES: ['Diniyyah', 'Tahfidz', 'Tarikh', 'Wustho'],
+    PROGRAM_CATEGORIES: ['TPA'],
     DEFAULT_RAPORT_WEIGHTS: {
       harian: 40,
       uas: 40,

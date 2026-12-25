@@ -33,18 +33,18 @@
   <link rel="stylesheet" href="./css/tokens.css?v=20261225-ux2" />
   <link rel="stylesheet" href="./css/style.css?v=20261225-ux2" />
   <link rel="stylesheet" href="./css/desktop.css?v=20261225-ux2" media="(min-width: 960px)" />
-  <link rel="stylesheet" href="./css/mobile.css?v=20261225-ux3" media="(max-width: 959px)" />
+  <link rel="stylesheet" href="./css/mobile.css?v=20261225-prog1" media="(max-width: 959px)" />
 
   <script defer src="./libs/lucide.min.js"></script>
 
-  <script defer src="./js/config.js?v=20261225-01"></script>
+  <script defer src="./js/config.js?v=20261225-prog1"></script>
   <script defer src="./js/offline-queue.js?v=20261221-pwa1"></script>
-  <script defer src="./js/lembaga-settings.js?v=20261221-pwa2"></script>
-  <script defer src="./js/api.js?v=20261225-01"></script>
+  <script defer src="./js/lembaga-settings.js?v=20261225-prog1"></script>
+  <script defer src="./js/api.js?v=20261225-prog1"></script>
   <script defer src="./js/export-utils.js?v=20261225-01"></script>
-  <script defer src="./js/calculators.js?v=20261221-tpa2"></script>
-  <script defer src="./js/admin.js?v=20261225-ux3"></script>
-  <script defer src="./js/guru.js?v=20261225-01"></script>
+  <script defer src="./js/calculators.js?v=20261225-prog1"></script>
+  <script defer src="./js/admin.js?v=20261225-prog1"></script>
+  <script defer src="./js/guru.js?v=20261225-prog1"></script>
   <script defer src="./js/auth.js?v=20261225-01"></script>
 </head>
 <body>
@@ -475,10 +475,7 @@
 
           <div id="kepsek-program-pills" class="filter-chip-row" role="group" aria-label="Filter kategori program">
             <button type="button" class="filter-chip is-active" data-program-filter="" aria-pressed="true">Semua Program</button>
-            <button type="button" class="filter-chip" data-program-filter="Diniyyah" aria-pressed="false">Diniyyah (Resmi)</button>
-            <button type="button" class="filter-chip" data-program-filter="Tahfidz" aria-pressed="false">Tahfidz</button>
-            <button type="button" class="filter-chip" data-program-filter="Tarikh" aria-pressed="false">Tarikh</button>
-            <button type="button" class="filter-chip" data-program-filter="Wustho" aria-pressed="false">Wustho</button>
+            <button type="button" class="filter-chip" data-program-filter="TPA" aria-pressed="false">TPA</button>
           </div>
 
           <div id="kepsek-report-tabs" class="report-mode-tabs" role="group" aria-label="Jenis laporan harian">
@@ -868,10 +865,7 @@
 
           <div id="rekap-program-pills" class="filter-chip-row no-print" role="group" aria-label="Filter kategori program rekap">
             <button type="button" class="filter-chip is-active" data-rekap-program="" aria-pressed="true">Semua Program</button>
-            <button type="button" class="filter-chip" data-rekap-program="Diniyyah" aria-pressed="false">Diniyyah (Resmi)</button>
-            <button type="button" class="filter-chip" data-rekap-program="Tahfidz" aria-pressed="false">Tahfidz</button>
-            <button type="button" class="filter-chip" data-rekap-program="Tarikh" aria-pressed="false">Tarikh</button>
-            <button type="button" class="filter-chip" data-rekap-program="Wustho" aria-pressed="false">Wustho</button>
+            <button type="button" class="filter-chip" data-rekap-program="TPA" aria-pressed="false">TPA</button>
           </div>
 
           <div class="sub-surface stack-gap no-print" style="gap:12px;">
@@ -1138,7 +1132,7 @@
           <div class="sched-info-col">
             <div class="sched-title-row">
               <h2 id="guru-sched-kelas-name" class="heading-lg">-</h2>
-              <span id="guru-sched-program-badge" class="status-badge status-izin">Diniyyah</span>
+              <span id="guru-sched-program-badge" class="status-badge status-izin">TPA</span>
             </div>
             <p id="guru-sched-time-range" class="sched-time-range">-</p>
             <p id="guru-sched-note" class="sched-note" hidden></p>
@@ -1869,10 +1863,7 @@
         <div class="field-group">
           <label class="field-label" for="kelas-kategori-program">Kategori Program</label>
           <select id="kelas-kategori-program" class="select-control">
-            <option value="Diniyyah">Diniyyah (Resmi)</option>
-            <option value="Tahfidz">Tahfidz</option>
-            <option value="Tarikh">Tarikh</option>
-            <option value="Wustho">Wustho</option>
+            <option value="TPA">TPA</option>
           </select>
         </div>
         <div class="form-grid-2">
@@ -2453,6 +2444,11 @@
             <option value="Ganjil">Ganjil</option>
             <option value="Genap">Genap</option>
           </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lembaga-program-list">Daftar Program Lembaga</label>
+          <input id="lembaga-program-list" type="text" class="input-control" placeholder="Contoh: TPA, Iqro, Tahsin, Tahfidz" required />
+          <span class="text-muted" style="font-size:0.75rem;display:block;margin-top:4px;">Pisahkan tiap nama program dengan koma. Bisa ditambah, diubah, atau dikurangi kapan saja dan otomatis sinkron ke semua akun.</span>
         </div>
         <div class="modal-footer" style="padding:8px 0 0;border-top:none;">
           <button id="btn-cancel-lembaga-modal" type="button" class="btn btn-secondary">Batal</button>

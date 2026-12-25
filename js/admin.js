@@ -702,14 +702,13 @@
     if (typeof API.normalizeKategoriProgram === 'function') {
       return API.normalizeKategoriProgram('', kelasName);
     }
-    return 'Diniyyah';
+    return (CONFIG.PROGRAM_CATEGORIES && CONFIG.PROGRAM_CATEGORIES[0]) || 'Umum';
   }
 
   function getProgramDocumentTitle(kat) {
     if (kat === 'Diniyyah') return 'Raport Resmi Diniyyah';
     if (kat === 'Wustho') return 'Raport Internal Wustho';
-    if (kat === 'Tahfidz') return 'Evaluasi Program Tahfidz';
-    if (kat === 'Tarikh') return 'Evaluasi Program Tarikh';
+    if (kat) return `Evaluasi Program ${kat}`;
     return 'Rekap Presensi Bulanan';
   }
 
@@ -2597,11 +2596,21 @@
       `;
     };
 
-    const programs = CONFIG.PROGRAM_CATEGORIES || ['Diniyyah', 'Tahfidz', 'Tarikh', 'Wustho'];
+    const basePrograms =
+      Array.isArray(CONFIG.PROGRAM_CATEGORIES) && CONFIG.PROGRAM_CATEGORIES.length > 0
+        ? CONFIG.PROGRAM_CATEGORIES.slice()
+        : ['Umum'];
+    const programs = basePrograms.slice();
+    classes.forEach((kls) => {
+      const p = String(kls.kategori_program || resolveClassKategori(kls.nama_kelas) || '').trim();
+      if (p && !programs.some((x) => x.toLowerCase() === p.toLowerCase())) {
+        programs.push(p);
+      }
+    });
     grid.innerHTML = programs
       .map((prog) => {
         const items = classes.filter(
-          (kls) => (kls.kategori_program || resolveClassKategori(kls.nama_kelas)) === prog
+          (kls) => String(kls.kategori_program || resolveClassKategori(kls.nama_kelas) || '').toLowerCase() === prog.toLowerCase()
         );
         if (items.length === 0) return '';
         return `
@@ -2738,9 +2747,16 @@
 
     document.getElementById('kelas-id').value = localState.editingKelasId || '';
     document.getElementById('kelas-nama').value = kelasObj ? kelasObj.nama_kelas : '';
+    const defaultProg = (CONFIG.PROGRAM_CATEGORIES && CONFIG.PROGRAM_CATEGORIES[0]) || 'Umum';
     const katSel = document.getElementById('kelas-kategori-program');
-    const katProg = kelasObj ? (kelasObj.kategori_program || resolveClassKategori(kelasObj.nama_kelas)) : 'Diniyyah';
+    const katProg = kelasObj ? (kelasObj.kategori_program || resolveClassKategori(kelasObj.nama_kelas)) : defaultProg;
     if (katSel) {
+      if (katProg && !Array.from(katSel.options).some((o) => o.value === katProg)) {
+        const opt = document.createElement('option');
+        opt.value = katProg;
+        opt.textContent = katProg;
+        katSel.appendChild(opt);
+      }
       katSel.value = katProg;
       if (typeof UI.syncCustomSelect === 'function') UI.syncCustomSelect(katSel);
     }
@@ -2999,7 +3015,7 @@
         e.preventDefault();
         const isEdit = Boolean(localState.editingKelasId);
         const namaKelas = document.getElementById('kelas-nama').value.trim();
-        const kategoriProgram = document.getElementById('kelas-kategori-program')?.value || 'Diniyyah';
+        const kategoriProgram = document.getElementById('kelas-kategori-program')?.value || (CONFIG.PROGRAM_CATEGORIES && CONFIG.PROGRAM_CATEGORIES[0]) || 'Umum';
         const tingkat = document.getElementById('kelas-tingkat').value.trim();
         const keterangan = document.getElementById('kelas-keterangan').value.trim();
         const status = document.getElementById('kelas-status').value || 'aktif';
@@ -3805,6 +3821,10 @@
         setVal('lembaga-kota', cfg.kota || 'Bandung');
         setVal('lembaga-tahun-ajaran', cfg.tahun_ajaran);
         setVal('lembaga-semester', cfg.semester);
+        const progList = Array.isArray(cfg.program_categories) && cfg.program_categories.length > 0
+          ? cfg.program_categories
+          : (CONFIG.PROGRAM_CATEGORIES || []);
+        setVal('lembaga-program-list', progList.join(', '));
         pendingLembagaLogo = cfg.logo_data_url || '';
         if (logoFileInp) logoFileInp.value = '';
         if (logoUrlInp) logoUrlInp.value = /^https?:\/\//i.test(pendingLembagaLogo) ? pendingLembagaLogo : '';
@@ -3818,8 +3838,13 @@
     if (closeLembagaBtn) closeLembagaBtn.addEventListener('click', () => UI.closeModal('modal-pengaturan-lembaga'));
     if (cancelLembagaBtn) cancelLembagaBtn.addEventListener('click', () => UI.closeModal('modal-pengaturan-lembaga'));
     if (lembagaForm) {
-      lembagaForm.addEventListener('submit', (e) => {
+      lembagaForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const rawPrograms = document.getElementById('lembaga-program-list')?.value || '';
+        const parsedPrograms =
+          root.MDTA_LEMBAGA && typeof root.MDTA_LEMBAGA.parseProgramList === 'function'
+            ? root.MDTA_LEMBAGA.parseProgramList(rawPrograms)
+            : rawPrograms.split(/[,\n;]+/).map((s) => s.trim()).filter(Boolean);
         if (root.MDTA_LEMBAGA) {
           root.MDTA_LEMBAGA.save({
             nama: document.getElementById('lembaga-nama')?.value,
@@ -3834,11 +3859,22 @@
             tahun_ajaran: document.getElementById('lembaga-tahun-ajaran')?.value,
             semester: document.getElementById('lembaga-semester')?.value,
             logo_data_url: pendingLembagaLogo,
+            program_categories: parsedPrograms,
           });
           root.MDTA_LEMBAGA.applyToDom();
         }
+        renderKelasManagement();
         UI.closeModal('modal-pengaturan-lembaga');
-        UI.toast('Pengaturan & logo lembaga berhasil disimpan.', 'success');
+        if (typeof API.saveProgramCategories === 'function' && parsedPrograms.length > 0) {
+          try {
+            await API.saveProgramCategories(parsedPrograms);
+            UI.toast('Pengaturan lembaga & daftar program berhasil disimpan dan disinkronkan.', 'success');
+          } catch (syncErr) {
+            UI.toast('Pengaturan tersimpan di perangkat ini (sinkronisasi program ke server gagal: ' + syncErr.message + ').', 'warn');
+          }
+        } else {
+          UI.toast('Pengaturan & logo lembaga berhasil disimpan.', 'success');
+        }
       });
     }
 
@@ -5717,10 +5753,10 @@
     if (lbl) lbl.textContent = isGuru ? 'Cari Guru' : isNilai ? 'Cari Santri / Mapel' : 'Cari Santri';
     if (inp) {
       inp.placeholder = isGuru
-        ? 'Ketik nama guru atau materi...'
+        ? 'Cari guru...'
         : isNilai
-          ? 'Ketik nama santri, mapel, atau kelas...'
-          : 'Ketik nama atau ID santri...';
+          ? 'Cari santri/mapel...'
+          : 'Cari nama/ID...';
     }
   }
 
@@ -5812,8 +5848,8 @@
               <div class="text-secondary guru-pengampu-row">
                 <span>Guru Pengampu:</span>
                 ${renderGuruInlineListHtml(grp.guru_pengampu, { fallbackText: grp.guru_pengampu_names })}
-                <span class="text-muted">· H: ${grp.totalHadir} · S: ${grp.totalSakit} · I: ${grp.totalIzin} · A: ${grp.totalAlpa}</span>
               </div>
+              <div class="text-muted rekap-stats-line mono-num">H: ${grp.totalHadir} · S: ${grp.totalSakit} · I: ${grp.totalIzin} · A: ${grp.totalAlpa}</div>
             </div>
             <span class="rekap-accordion-chevron" aria-hidden="true">
               <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}"></i>
