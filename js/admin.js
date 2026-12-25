@@ -5035,7 +5035,7 @@
       if (importPreviewTableWrap && importPreviewTbody) {
         if (pendingImportSantriRows.length === 0) {
           importPreviewTableWrap.hidden = true;
-          importPreviewTbody.innerHTML = '';
+          importPreviewTbody.replaceChildren();
         } else {
           const sample = pendingImportSantriRows.slice(0, 5);
           const rowsHtml = sample
