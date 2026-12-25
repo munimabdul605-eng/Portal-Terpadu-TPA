@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tpa-static-v20261225-04';
+const CACHE_NAME = 'tpa-static-v20261225-05';
 const BRANDING_CACHE = 'tpa-custom-branding-v1';
 const PRECACHE_URLS = [
   './',

@@ -866,82 +866,8 @@
       .replace(/'/g, '&#39;');
   }
 
-  let qrTemplatePromise = null;
-  const qrContentBoxCache = new Map();
-
-  function loadQRTemplateImage() {
-    if (qrTemplatePromise) return qrTemplatePromise;
-    qrTemplatePromise = new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => {
-        qrTemplatePromise = null;
-        resolve(null);
-      };
-      img.src = 'assets/kartu-santri-template.jpg?v=20261122-2';
-    });
-    return qrTemplatePromise;
-  }
-
-  function isLightBoxPixel(data, idx) {
-    const r = data[idx];
-    const g = data[idx + 1];
-    const b = data[idx + 2];
-    return r > 215 && g > 215 && b > 215 && Math.abs(r - g) < 22 && Math.abs(g - b) < 22;
-  }
-
-  function detectContentBox(ctx, w, h) {
-    const cacheKey = `${w}x${h}`;
-    if (qrContentBoxCache.has(cacheKey)) {
-      return qrContentBoxCache.get(cacheKey);
-    }
-
-    const fallback = {
-      minX: w * 0.0586,
-      maxX: w,
-      minY: h * 0.2422,
-      maxY: h * 0.9473,
-    };
-
-    try {
-      const seedX = Math.floor(w * 0.53);
-      const seedY = Math.floor(h * 0.58);
-      const rowData = ctx.getImageData(0, seedY, w, 1).data;
-      if (!isLightBoxPixel(rowData, seedX * 4)) {
-        return fallback;
-      }
-
-      let minX = seedX;
-      while (minX > 0 && isLightBoxPixel(rowData, (minX - 1) * 4)) {
-        minX -= 1;
-      }
-      let maxX = seedX;
-      while (maxX < w - 1 && isLightBoxPixel(rowData, (maxX + 1) * 4)) {
-        maxX += 1;
-      }
-
-      const midX = Math.floor((minX + maxX) / 2);
-      const colData = ctx.getImageData(midX, 0, 1, h).data;
-      let minY = seedY;
-      while (minY > 0 && isLightBoxPixel(colData, (minY - 1) * 4)) {
-        minY -= 1;
-      }
-      let maxY = seedY;
-      while (maxY < h - 1 && isLightBoxPixel(colData, (maxY + 1) * 4)) {
-        maxY += 1;
-      }
-
-      if ((maxX - minX) > w * 0.5 && (maxY - minY) > h * 0.5) {
-        const result = { minX, maxX: maxX + 1, minY, maxY: maxY + 1 };
-        qrContentBoxCache.set(cacheKey, result);
-        return result;
-      }
-    } catch (_) {
-      // Fallback if canvas pixel read is unavailable
-    }
-
-    return fallback;
-  }
+  const QR_CARD_FONT = "system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
+  const qrLogoImageCache = new Map();
 
   function makeQRTransparentCanvas(qrSource, size) {
     const pxSize = Math.max(1, Math.round(size));
@@ -1053,15 +979,125 @@
 
   function loadCustomLogoImage(url) {
     if (!url) return Promise.resolve(null);
-    return new Promise((resolve) => {
+    if (qrLogoImageCache.has(url)) return qrLogoImageCache.get(url);
+    const promise = new Promise((resolve) => {
       const img = new Image();
       if (/^https?:\/\//i.test(url)) {
         img.crossOrigin = 'anonymous';
       }
       img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
+      img.onerror = () => {
+        qrLogoImageCache.delete(url);
+        resolve(null);
+      };
       img.src = url;
     });
+    qrLogoImageCache.set(url, promise);
+    return promise;
+  }
+
+  function wrapCanvasTextLines(ctx, text, maxWidth, maxLines) {
+    const clean = String(text || '').trim();
+    if (!clean) return [];
+    const words = clean.split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (let i = 0; i < words.length; i += 1) {
+      const next = current ? `${current} ${words[i]}` : words[i];
+      if (!current || ctx.measureText(next).width <= maxWidth) {
+        current = next;
+      } else if (lines.length + 1 < maxLines) {
+        lines.push(current);
+        current = words[i];
+      } else {
+        let clipped = `${current} ${words[i]}`;
+        while (clipped.length > 6 && ctx.measureText(`${clipped}…`).width > maxWidth) {
+          clipped = clipped.slice(0, -1).trim();
+        }
+        current = `${clipped}…`;
+        break;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function drawDynamicQRCardBackground(ctx, w, h, lembaga, logoImg) {
+    const bounds = {
+      minX: Math.round(w * 0.058),
+      maxX: w,
+      minY: Math.round(h * 0.236),
+      maxY: Math.round(h * 0.942),
+    };
+    const radius = Math.round(w * 0.054);
+
+    // Base emerald gradient frame (identitas TPA, bebas teks/logo MDTA)
+    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+    bgGrad.addColorStop(0, '#0f422f');
+    bgGrad.addColorStop(0.45, '#166534');
+    bgGrad.addColorStop(1, '#1e7a4f');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle geometric accent lines on left & bottom margins
+    ctx.save();
+    ctx.strokeStyle = 'rgba(190, 242, 100, 0.09)';
+    ctx.lineWidth = Math.max(2, Math.round(w * 0.004));
+    for (let i = -h; i < w + h; i += Math.round(w * 0.065)) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i - h * 0.35, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Header area with dynamic institution identity & logo
+    const headerH = bounds.minY;
+    drawCustomQRHeader(ctx, w, headerH, bounds.minX, lembaga, logoImg);
+
+    // Rounded-left bright content surface for high-contrast QR scanning
+    ctx.save();
+    ctx.fillStyle = '#f8faf8';
+    ctx.beginPath();
+    ctx.moveTo(w, bounds.minY);
+    ctx.lineTo(bounds.minX + radius, bounds.minY);
+    ctx.quadraticCurveTo(bounds.minX, bounds.minY, bounds.minX, bounds.minY + radius);
+    ctx.lineTo(bounds.minX, bounds.maxY - radius);
+    ctx.quadraticCurveTo(bounds.minX, bounds.maxY, bounds.minX + radius, bounds.maxY);
+    ctx.lineTo(w, bounds.maxY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle crisp emerald border on card panel
+    ctx.strokeStyle = 'rgba(20, 83, 60, 0.22)';
+    ctx.lineWidth = Math.max(2, Math.round(w * 0.003));
+    ctx.stroke();
+    ctx.restore();
+
+    // Bottom identity strip
+    const footH = h - bounds.maxY;
+    ctx.save();
+    const limeBarH = Math.max(4, Math.round(h * 0.0045));
+    ctx.fillStyle = '#a3e635';
+    ctx.fillRect(0, bounds.maxY, w, limeBarH);
+
+    const npsn = String((lembaga && lembaga.nsm) || '').trim();
+    const appTitle = String((lembaga && lembaga.nama) || 'Portal Terpadu TPA').trim();
+    const footerParts = [];
+    if (npsn) footerParts.push(`NPSN: ${npsn}`);
+    if (appTitle) footerParts.push(appTitle);
+    const footerText = footerParts.join('  ·  ');
+    if (footerText && footH > 20) {
+      const ff = Math.max(12, Math.round(footH * 0.34));
+      ctx.font = `600 ${ff}px ${QR_CARD_FONT}`;
+      ctx.fillStyle = 'rgba(240, 253, 244, 0.92)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(footerText, w / 2, bounds.maxY + limeBarH + (footH - limeBarH) / 2);
+    }
+    ctx.restore();
+
+    return bounds;
   }
 
   function drawCustomQRHeader(ctx, w, headerH, marginX, lembaga, logoImg) {
@@ -1071,25 +1107,18 @@
     ctx.rect(0, 0, w, headerH);
     ctx.clip();
 
-    const grad = ctx.createLinearGradient(0, 0, w, headerH);
-    grad.addColorStop(0, '#14533c');
-    grad.addColorStop(0.55, '#1e6b4c');
-    grad.addColorStop(1, '#2b7d59');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, headerH);
-
     if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.08;
-      const wmSize = headerH * 1.35;
-      ctx.drawImage(logoImg, w * 0.42 - wmSize / 2, headerH * 0.5 - wmSize / 2, wmSize, wmSize);
+      ctx.globalAlpha = 0.045;
+      const wmSize = headerH * 1.4;
+      ctx.drawImage(logoImg, w * 0.54 - wmSize / 2, headerH * 0.52 - wmSize / 2, wmSize, wmSize);
       ctx.restore();
     }
 
-    const pillH = Math.round(headerH * 0.44);
-    const pillW = Math.round(Math.min(w * 0.24, pillH * 1.65));
+    const pillH = Math.round(headerH * 0.54);
+    const pillW = Math.round(Math.min(w * 0.23, pillH * 1.38));
     const pillX = w - pillW;
-    const pillY = Math.round((headerH - pillH) * 0.48);
+    const pillY = Math.round((headerH - pillH) * 0.5);
     const pillR = Math.round(pillH / 2);
 
     ctx.fillStyle = '#FFFFFF';
@@ -1102,62 +1131,63 @@
     ctx.fill();
 
     if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
-      const pad = Math.round(pillH * 0.14);
+      const pad = Math.round(pillH * 0.11);
       const availW = pillW - pad * 2;
       const availH = pillH - pad * 2;
       const scale = Math.min(availW / logoImg.naturalWidth, availH / logoImg.naturalHeight);
       const drawW = logoImg.naturalWidth * scale;
       const drawH = logoImg.naturalHeight * scale;
-      const lx = pillX + (pillW - drawW) / 2;
+      const lx = pillX + (pillW - drawW) / 2 + Math.round(pillW * 0.02);
       const ly = pillY + (pillH - drawH) / 2;
       ctx.drawImage(logoImg, lx, ly, drawW, drawH);
     }
 
-    const textMaxW = Math.max(120, pillX - marginX - Math.round(w * 0.03));
+    const textMaxW = Math.max(120, pillX - marginX - Math.round(w * 0.032));
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
 
     const title1 = 'KARTU PRESENSI SANTRI';
-    let f1 = Math.round(headerH * 0.205);
-    ctx.font = `800 ${f1}px 'Inter', sans-serif`;
+    let f1 = Math.round(headerH * 0.19);
+    ctx.font = `800 ${f1}px ${QR_CARD_FONT}`;
     while (f1 > 14 && ctx.measureText(title1).width > textMaxW) {
       f1 -= 1;
-      ctx.font = `800 ${f1}px 'Inter', sans-serif`;
+      ctx.font = `800 ${f1}px ${QR_CARD_FONT}`;
     }
 
-    const title2 = String((lembaga && (lembaga.yayasan || lembaga.nama)) || 'PORTAL TPA').toUpperCase();
-    let f2 = Math.round(headerH * 0.145);
-    ctx.font = `700 ${f2}px 'Inter', sans-serif`;
+    const title2 = String((lembaga && (lembaga.yayasan || lembaga.nama)) || 'YAYASAN DARUL ULUM CANGKUANG').toUpperCase();
+    let f2 = Math.round(headerH * 0.135);
+    ctx.font = `700 ${f2}px ${QR_CARD_FONT}`;
     while (f2 > 12 && ctx.measureText(title2).width > textMaxW) {
       f2 -= 1;
-      ctx.font = `700 ${f2}px 'Inter', sans-serif`;
+      ctx.font = `700 ${f2}px ${QR_CARD_FONT}`;
     }
 
     const rawAddr = String((lembaga && lembaga.alamat) || '').trim();
-    const f3 = Math.max(11, Math.round(headerH * 0.095));
-    let addrDisplay = rawAddr;
-    ctx.font = `500 ${f3}px 'Inter', sans-serif`;
-    while (addrDisplay.length > 10 && ctx.measureText(addrDisplay).width > textMaxW) {
-      addrDisplay = addrDisplay.slice(0, -2) + '…';
-    }
+    const f3 = Math.max(11, Math.round(headerH * 0.084));
+    ctx.font = `500 ${f3}px ${QR_CARD_FONT}`;
+    const addrLines = wrapCanvasTextLines(ctx, rawAddr, textMaxW, 2);
 
     const gap1 = Math.round(headerH * 0.045);
-    const gap2 = Math.round(headerH * 0.05);
-    const blockH = f1 + gap1 + f2 + (addrDisplay ? gap2 + f3 : 0);
+    const gap2 = Math.round(headerH * 0.045);
+    const addrLineH = Math.round(f3 * 1.28);
+    const addrBlockH = addrLines.length > 0 ? gap2 + (addrLines.length * addrLineH) : 0;
+    const blockH = f1 + gap1 + f2 + addrBlockH;
     const ty = Math.round((headerH - blockH) / 2);
 
-    ctx.font = `800 ${f1}px 'Inter', sans-serif`;
+    ctx.font = `800 ${f1}px ${QR_CARD_FONT}`;
     ctx.fillStyle = '#bef264';
     ctx.fillText(title1, marginX, ty);
 
-    ctx.font = `700 ${f2}px 'Inter', sans-serif`;
+    ctx.font = `700 ${f2}px ${QR_CARD_FONT}`;
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText(title2, marginX, ty + f1 + gap1);
 
-    if (addrDisplay) {
-      ctx.font = `500 ${f3}px 'Inter', sans-serif`;
+    if (addrLines.length > 0) {
+      ctx.font = `500 ${f3}px ${QR_CARD_FONT}`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.fillText(addrDisplay, marginX, ty + f1 + gap1 + f2 + gap2);
+      addrLines.forEach((line, idx) => {
+        ctx.fillText(line, marginX, ty + f1 + gap1 + f2 + gap2 + (idx * addrLineH));
+      });
     }
 
     ctx.restore();
@@ -1167,41 +1197,20 @@
     if (!targetCanvas || !rawData) return null;
     const data = normalizeQRCardData(rawData);
     const minWidth = Number(opts.minWidth) || 1000;
-    const tplImg = await loadQRTemplateImage();
 
-    if (tplImg && tplImg.naturalWidth > 0 && tplImg.naturalHeight > 0) {
-      const scale = tplImg.naturalWidth < minWidth ? (minWidth / tplImg.naturalWidth) : 1;
-      targetCanvas.width = Math.round(tplImg.naturalWidth * scale);
-      targetCanvas.height = Math.round(tplImg.naturalHeight * scale);
-    } else {
-      targetCanvas.width = minWidth;
-      targetCanvas.height = Math.round(minWidth * 1.25);
-    }
+    targetCanvas.width = minWidth;
+    targetCanvas.height = Math.round(minWidth * 1.25);
 
     const ctx = targetCanvas.getContext('2d');
     if (!ctx) return null;
 
-    if (tplImg && tplImg.naturalWidth > 0) {
-      ctx.drawImage(tplImg, 0, 0, targetCanvas.width, targetCanvas.height);
-    } else {
-      ctx.fillStyle = '#2d6a4f';
-      ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
-      ctx.fillStyle = '#f2f3f2';
-      ctx.fillRect(
-        targetCanvas.width * 0.0586,
-        targetCanvas.height * 0.2422,
-        targetCanvas.width - (targetCanvas.width * 0.0586),
-        targetCanvas.height * 0.7051
-      );
-    }
-
-    const bounds = detectContentBox(ctx, targetCanvas.width, targetCanvas.height);
     const lembaga = getLembagaInfo();
-    if (lembaga && lembaga.logo_data_url) {
-      const customLogo = await loadCustomLogoImage(lembaga.logo_data_url);
-      const headerH = Math.max(0, Math.floor(bounds.minY - 4));
-      drawCustomQRHeader(ctx, targetCanvas.width, headerH, Math.round(bounds.minX), lembaga, customLogo);
-    }
+    const logoSrc =
+      (lembaga && lembaga.logo_data_url) ||
+      (root.MDTA_LEMBAGA && root.MDTA_LEMBAGA.DEFAULT_LOGO) ||
+      './LogoTpa.png';
+    const logoImg = await loadCustomLogoImage(logoSrc);
+    const bounds = drawDynamicQRCardBackground(ctx, targetCanvas.width, targetCanvas.height, lembaga, logoImg);
     const boxW = bounds.maxX - bounds.minX;
     const boxH = bounds.maxY - bounds.minY;
     const centerX = bounds.minX + (boxW / 2);
@@ -1215,26 +1224,26 @@
 
     const namaText = data.nama || '-';
     let nameFontSize = Math.round(boxW * 0.060);
-    ctx.font = `700 ${nameFontSize}px 'Inter', sans-serif`;
+    ctx.font = `700 ${nameFontSize}px ${QR_CARD_FONT}`;
     while (nameFontSize > 16 && ctx.measureText(namaText).width > maxTextWidth) {
       nameFontSize -= 2;
-      ctx.font = `700 ${nameFontSize}px 'Inter', sans-serif`;
+      ctx.font = `700 ${nameFontSize}px ${QR_CARD_FONT}`;
     }
 
     const metaText = `${data.kelas || '-'}  ·  ID: ${data.id_santri || '-'}`;
     let classFontSize = Math.round(boxW * 0.036);
-    ctx.font = `600 ${classFontSize}px 'Inter', sans-serif`;
+    ctx.font = `600 ${classFontSize}px ${QR_CARD_FONT}`;
     while (classFontSize > 12 && ctx.measureText(metaText).width > maxTextWidth) {
       classFontSize -= 1;
-      ctx.font = `600 ${classFontSize}px 'Inter', sans-serif`;
+      ctx.font = `600 ${classFontSize}px ${QR_CARD_FONT}`;
     }
 
     const tokenText = data.token || '-';
     let tokenFontSize = Math.round(boxW * 0.025);
-    ctx.font = `500 ${tokenFontSize}px 'Inter', sans-serif`;
+    ctx.font = `500 ${tokenFontSize}px ${QR_CARD_FONT}`;
     while (tokenFontSize > 11 && ctx.measureText(tokenText).width > maxTextWidth) {
       tokenFontSize -= 1;
-      ctx.font = `500 ${tokenFontSize}px 'Inter', sans-serif`;
+      ctx.font = `500 ${tokenFontSize}px ${QR_CARD_FONT}`;
     }
 
     const totalHeight = qrSize + gapQRtoName + nameFontSize + gapNameToClass + classFontSize + gapClassToToken + tokenFontSize;
@@ -1254,17 +1263,17 @@
     ctx.textBaseline = 'top';
 
     const nameY = startY + qrSize + gapQRtoName;
-    ctx.font = `700 ${nameFontSize}px 'Inter', sans-serif`;
+    ctx.font = `700 ${nameFontSize}px ${QR_CARD_FONT}`;
     ctx.fillStyle = '#0F172A';
     ctx.fillText(namaText, centerX, nameY);
 
     const classY = nameY + nameFontSize + gapNameToClass;
-    ctx.font = `600 ${classFontSize}px 'Inter', sans-serif`;
+    ctx.font = `600 ${classFontSize}px ${QR_CARD_FONT}`;
     ctx.fillStyle = '#166534';
     ctx.fillText(metaText, centerX, classY);
 
     const tokenY = classY + classFontSize + gapClassToToken;
-    ctx.font = `500 ${tokenFontSize}px 'Inter', sans-serif`;
+    ctx.font = `500 ${tokenFontSize}px ${QR_CARD_FONT}`;
     ctx.fillStyle = '#64748B';
     ctx.fillText(tokenText, centerX, tokenY);
 
